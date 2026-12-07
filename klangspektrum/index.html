@@ -3,57 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#EA4C29">
 <title>Klangspektrum live</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout wie «Agenda Stark 26/27»: feste Kopfleiste, ruhiges Grau, weisse Karten, Salbeigrün als Akzent; Poppins + Inter */
-:root{color-scheme:light;
-  --bg:#F4F5F7;--panel:#FFFFFF;--ink:#2D3436;--mute:#6F7882;--line:#E2E5EA;--soft:#F0F2F5;
-  --brass:#6E9F9C;--accent-ink:#FFFFFF;--hi:#9A89B3;--bar:#C3C9D1;--bad:#D64541;--focus:#3867D6;
-  --f-head:'Poppins',ui-sans-serif,system-ui,sans-serif;--f-body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --bg:#16191D;--panel:#1F2328;--ink:#E7EAEE;--mute:#9AA3AD;--line:#323840;--soft:#262B31;
-  --brass:#7FB3AF;--accent-ink:#12201F;--hi:#B3A3CC;--bar:#4A525C;--bad:#F06B5F;--focus:#8AB0FF}}
-:root[data-theme="dark"]{color-scheme:dark;
-  --bg:#16191D;--panel:#1F2328;--ink:#E7EAEE;--mute:#9AA3AD;--line:#323840;--soft:#262B31;
-  --brass:#7FB3AF;--accent-ink:#12201F;--hi:#B3A3CC;--bar:#4A525C;--bad:#F06B5F;--focus:#8AB0FF}
+/* Stil wie Apple «Einladungen»: Farbverlauf Orange → Magenta → Violett → Nachtblau, Glaskarten, weisse SF-Schrift, runde Knöpfe */
+:root{color-scheme:dark;
+  --panel:rgba(28,4,72,.36);--ink:#FFFFFF;--mute:rgba(255,255,255,.68);--line:rgba(255,255,255,.14);--soft:rgba(255,255,255,.10);
+  --brass:#FFB48C;--hi:#C9B5FF;--bar:rgba(255,255,255,.30);--bad:#FF6B7A;--focus:#FFFFFF;--pill:#C2D2EE;--pill-ink:#0B1A4A;
+  --f-head:-apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,'Segoe UI',sans-serif;--f-body:-apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,'Segoe UI',sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);overflow-x:clip}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
-h1,h2,.big{font-family:var(--f-head);line-height:1.1;text-wrap:balance;margin:0}
-h2{font-size:17px;font-weight:600;margin-bottom:10px}
-.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.wrap{max-width:1500px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+html{background:#0B1A4F}
+body{margin:0;color:var(--ink);font:15px/1.45 var(--f-body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.bgfx{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#EA4C29 0%,#D8394A 14%,#B82A6E 28%,#8E1E9E 42%,#6A12B8 54%,#3A0A92 68%,#16106A 82%,#0B1A4F 100%)}
+h1,h2,.big{font-family:var(--f-head);line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700;margin-bottom:12px;text-align:center}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;text-align:center}
+.wrap{max-width:1100px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:32px;padding:20px;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3)}
 button,select,input{font:inherit;color:inherit}
-button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px;white-space:nowrap}
-button:hover{background:var(--soft)}
+button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap}
+button:hover{background:rgba(255,255,255,.18)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+select,input[type=number]{min-height:40px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+option{color:#111;background:#fff}
 .muted{color:var(--mute);font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"></div>
 <i id="cBar" style="color:var(--bar)" hidden></i><i id="cHi" style="color:var(--hi)" hidden></i><i id="cBrass" style="color:var(--brass)" hidden></i><i id="cMute" style="color:var(--mute)" hidden></i><i id="cLine" style="color:var(--line)" hidden></i>
 <style>
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
-.top-in{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));max-width:1500px;margin:0 auto}
-.brand{font-family:var(--f-head);font-weight:600;font-size:15px;white-space:nowrap}
-.brand small{display:block;font-family:var(--f-body);font-weight:400;font-size:11px;color:var(--mute)}
-.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
-.primary{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
-.primary:hover{background:var(--ink);opacity:.9}
-.chip{font-size:11px;color:var(--mute);white-space:nowrap}
-.chip b{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:5px;vertical-align:1px}
-.chip.on b{background:#2E9E5B}
-.msg{display:none;margin-bottom:12px;border-left:4px solid var(--bad)}
+.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.top-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto}
+.brand{font-family:var(--f-head);font-weight:700;font-size:22px;white-space:nowrap;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;font-size:12px;color:var(--mute);letter-spacing:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.primary{background:var(--pill);color:var(--pill-ink);border-color:transparent;font-weight:700}
+.primary:hover{background:#D5E1F5}
+.chip{font-size:13px;color:var(--mute);white-space:nowrap;padding:8px 12px;border-radius:999px;background:var(--soft)}
+.chip b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:1px}
+.chip.on b{background:#7CF2A6}
+.msg{display:none;margin-bottom:12px;border-color:rgba(255,107,122,.6)}
 .msg.show{display:block}
 .msg p{margin:.3em 0}
-@media(max-width:560px){.brand small{display:none}.ctl{margin-left:0;width:100%}.ctl .primary{flex:1}}
+@media(max-width:560px){.ctl button{padding:0 12px;font-size:14px}.chip{padding:8px 10px;font-size:12px}.inst .name{font-size:28px}.brand small{display:none}.ctl{margin-left:0;width:100%}.ctl .primary{flex:1}}
 </style>
 <header class="top"><div class="top-in">
   <div class="brand">Klangspektrum<small>Grundton · Obertöne · Stimmgerät</small></div>
@@ -74,23 +68,25 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
 .tun{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}
 .tun .mw{padding-top:4px}
 .note{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.big{font-size:clamp(60px,10vw,96px);font-weight:600;color:var(--brass);min-width:2.2ch;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(64px,11vw,104px);font-weight:800;color:var(--brass);min-width:2.2ch;font-variant-numeric:tabular-nums}
 .big sub{font-size:.36em;color:var(--ink);font-weight:500;vertical-align:baseline}
-.hz{font-family:var(--f-head);font-weight:600;font-size:26px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.meter{position:relative;height:34px;margin-top:14px;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 30%,var(--soft)) 0,var(--soft) 30%,var(--soft) 70%,color-mix(in srgb,var(--bad) 30%,var(--soft)) 100%);border:1px solid var(--line)}
+.hz{font-family:var(--f-head);font-weight:700;font-size:30px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:34px;margin-top:14px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 30%,var(--soft)) 0,var(--soft) 30%,var(--soft) 70%,color-mix(in srgb,var(--bad) 30%,var(--soft)) 100%);border:1px solid var(--line)}
 .meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mute)}
-.needle{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);left:50%;transition:left .12s}
+.needle{position:absolute;top:-5px;bottom:-5px;width:8px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);left:50%;transition:left .12s}
 .needle.ok{background:var(--brass)}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
 .lvl{height:6px;border-radius:3px;background:var(--line);margin-top:12px;overflow:hidden}
 .lvl i{display:block;height:100%;width:0;background:var(--mute)}
-.inst .name{font-family:var(--f-head);font-size:24px;font-weight:600;margin:6px 0 12px}
+.inst .name{font-family:var(--f-head);font-size:34px;font-weight:800;margin:6px 0 12px}
 .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
-.row .b{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
-.row .b i{display:block;height:100%;background:var(--brass);border-radius:99px}
+.row .b{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--hi);border-radius:99px}
 .row .v{text-align:right;white-space:nowrap;color:var(--mute)}
 .inst{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 28px;align-items:center}
 .inst .name{margin:6px 0 6px}
+.ihead{text-align:center}
+.lvl{background:rgba(255,255,255,.12)!important}.lvl i{background:rgba(255,255,255,.6)!important}
 .inst .row{grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3.2em}
 @media(max-width:700px){.tun,.inst{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -119,8 +115,8 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .spec{padding:12px 12px 6px}
 .spec .lbl{padding:0 4px 6px}
-.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);padding:6px 4px 4px}
-.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.leg{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:12px;color:var(--mute);padding:6px 4px 4px}
+.leg b{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 </style>
 <div class="card spec">
   <div class="lbl">Frequenzspektrum</div>
@@ -143,10 +139,10 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
 .field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .field label{min-width:9em;font-size:13px}
 input[type=range]{flex:1 1 160px;accent-color:var(--brass);min-height:36px}
-.pre{gap:0!important;display:inline-flex!important;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
-.pre button{min-width:52px;padding:0 10px;border:0;border-left:1px solid var(--line);border-radius:0}
+.pre{gap:0!important;display:inline-flex!important;border:1px solid var(--line);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
+.pre button{min-width:54px;padding:0 10px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
 .pre button:first-child{border-left:0}
-.pre button.sel{background:var(--ink);color:var(--panel);font-weight:600}
+.pre button.sel{background:#fff;color:var(--pill-ink);font-weight:700}
 input[type=file]{font-size:13px;max-width:100%}
 input[type=number]{width:6.5em;text-align:right}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -171,7 +167,7 @@ input[type=number]{width:6.5em;text-align:right}
 
 <style>
 details{margin-top:12px}
-summary{cursor:pointer;font-family:var(--f-head);font-weight:600;font-size:15px;min-height:36px;display:flex;align-items:center}
+summary{cursor:pointer;font-family:var(--f-head);font-weight:700;font-size:17px;justify-content:center;min-height:36px;display:flex;align-items:center}
 details p{max-width:75ch;margin:.5em 0;font-size:13.5px}
 </style>
 <details class="card">
