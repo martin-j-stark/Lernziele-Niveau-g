@@ -91,6 +91,8 @@ option{color:#111;background:#fff}
 .card.tuner.near{background:linear-gradient(135deg,rgba(40,210,160,.42),rgba(20,150,150,.36));border-color:rgba(140,255,210,.35)}
 .card.tuner.intune{background:linear-gradient(135deg,rgba(45,220,165,.82),rgba(18,165,150,.76));border-color:rgba(150,255,215,.60);box-shadow:0 0 0 1px rgba(150,255,215,.25),0 12px 44px rgba(40,230,170,.28)}
 .card.tuner.intune .big{color:#fff}
+.pvw{margin-top:10px}.pvw canvas{width:100%;height:84px;display:block;border-radius:14px;background:rgba(0,0,0,.14)}
+.pvs{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:12px}
 .mk{position:absolute;top:5px;bottom:5px;width:2px;margin-left:-1px;background:rgba(255,255,255,.6);border-radius:1px}
 .mks{position:relative;height:18px;font-size:11.5px;color:var(--mute);margin-top:3px}
 .mks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;transition:color .2s}
@@ -123,9 +125,10 @@ option{color:#111;background:#fff}
     </div>
     <div class="mw">
     <div class="meter" aria-label="Abweichung in Cent"><i class="mk" style="left:36%"></i><i class="mk" style="left:66%"></i><div class="needle" id="needle"></div></div>
-    <div class="mks"><span id="mkD" style="left:36%">Durterz −14</span><span id="mkM" style="left:66%">Mollterz +16</span></div>
+    <div class="mks" id="mks"><span id="mkD" style="left:36%">Durterz −14</span><span id="mkM" style="left:66%">Mollterz +16</span></div>
     <div class="scale"><span>−50 Cent</span><span id="nCents">0</span><span>+50 Cent</span></div>
     <div class="lvl" title="Eingangspegel"><i id="lvl"></i></div>
+    <div class="pvw"><canvas id="pv"></canvas><div class="pvs muted"><span>Verlauf 10 s</span><span id="pvA">Ø –</span><span id="pvJ">Schwankung –</span></div></div>
     </div>
     </div>
   </div>
@@ -163,6 +166,77 @@ option{color:#111;background:#fff}
 </div>
 
 <style>
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.wheel{--rr:min(118px,30vw);position:relative;width:calc(var(--rr)*2 + 60px);aspect-ratio:1;margin:6px auto 4px}
+.wheel .nt{position:absolute;left:50%;top:50%;width:50px;height:50px;min-height:0;margin:-25px 0 0 -25px;padding:0;border-radius:50%;font-size:15px;transform:rotate(var(--a)) translateY(calc(var(--rr) * -1)) rotate(calc(var(--a) * -1));transition:background .15s,box-shadow .15s}
+.wheel .nt.on{background:#fff;color:var(--pill-ink);box-shadow:0 0 26px rgba(255,255,255,.6)}
+.whc{position:absolute;inset:30%;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.whc b{font-size:24px;font-weight:800;line-height:1}
+.oct{display:flex;gap:6px}.oct button{min-height:30px;min-width:34px;padding:0;font-size:17px}
+.rowc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--brass);flex:none}
+.bpm{font-size:58px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin-top:4px}
+.bpm small{font-size:16px;font-weight:600;color:var(--mute)}
+.dots{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0;min-height:22px}
+.dots i{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .06s,transform .06s}
+.dots i.on{background:#fff;transform:scale(1.3)}.dots i.acc.on{background:var(--brass)}
+.ex,.rec{margin-top:12px}
+.exnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:14px 0;max-width:640px;margin-inline:auto}
+.exbig{font-size:60px;font-weight:800;min-width:2.6ch;text-align:center;line-height:1;color:var(--brass)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.chips span{min-width:50px;text-align:center;padding:6px 8px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13px;line-height:1.2;font-weight:600}
+.chips span small{display:block;opacity:.85;font-size:11px;font-weight:500}
+.chips .cur{outline:2px solid #fff;outline-offset:1px}
+.chips .g{background:rgba(45,220,165,.6)}.chips .m{background:rgba(255,190,90,.55)}.chips .b{background:rgba(255,90,110,.55)}
+.score{text-align:center;font-size:40px;font-weight:800;margin-top:10px}
+.take{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.take .tt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600}
+.take audio{width:100%;height:40px}
+.take a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600}
+@media(max-width:800px){.tools{grid-template-columns:minmax(0,1fr)}.exnow{grid-template-columns:minmax(0,1fr);text-align:center}}
+</style>
+<div class="tools">
+  <div class="card">
+    <h2>Referenzton</h2>
+    <div class="wheel" id="wheel"><div class="whc"><span class="muted">Oktave</span><b id="refOct">4</b><div class="oct"><button id="octM" aria-label="Oktave tiefer">−</button><button id="octP" aria-label="Oktave höher">+</button></div></div></div>
+    <div class="rowc"><select id="refSnd" aria-label="Klang"><option value="orgel">Orgel</option><option value="sinus">Sinus</option><option value="blech">Blech</option><option value="str">Streicher</option></select><label class="sw"><input type="checkbox" id="refFifth">Quinte dazu</label><button id="refStop">■ Stopp</button></div>
+    <div class="field"><label for="refVol">Lautstärke</label><input type="range" id="refVol" min="0" max="1" step="0.01"></div>
+    <div class="rowc"><label class="sw"><input type="checkbox" id="sb">Sound Back: spielt nach deinem Ton den richtigen</label></div>
+    <p class="muted" style="text-align:center;margin:0">Note antippen = Dauerton (Bordun), nochmals = aus. Notennamen wie bei «Instrument» eingestellt.</p>
+  </div>
+  <div class="card">
+    <h2>Metronom</h2>
+    <div class="bpm"><span id="bpmV">80</span><small> BPM</small></div>
+    <div class="field"><input type="range" id="bpmR" min="30" max="252" step="1" aria-label="Tempo"></div>
+    <div class="rowc"><button data-d="-5" class="bd">−5</button><button data-d="-1" class="bd">−1</button><button data-d="1" class="bd">+1</button><button data-d="5" class="bd">+5</button><button id="tap">Tap</button></div>
+    <div class="dots" id="dots"></div>
+    <div class="rowc"><select id="beats" aria-label="Taktart"><option value="1">ohne Takt</option><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="5">5/4</option><option value="6">6/8</option><option value="7">7/8</option></select><select id="sub" aria-label="Unterteilung"><option value="1">Viertel</option><option value="2">Achtel</option><option value="3">Triolen</option><option value="4">Sechzehntel</option></select><label class="sw"><input type="checkbox" id="acc">Betonung auf 1</label></div>
+    <div class="field"><label for="mVol">Lautstärke</label><input type="range" id="mVol" min="0" max="1" step="0.01"></div>
+    <div class="rowc"><button class="primary" id="metGo">▶ Metronom starten</button></div>
+  </div>
+</div>
+<div class="card ex">
+  <h2>Üben mit Auswertung</h2>
+  <div class="rowc">
+    <select id="exType" aria-label="Übung"><option value="dur">Dur-Tonleiter</option><option value="molln">Moll natürlich</option><option value="mollh">Moll harmonisch</option><option value="mollm">Moll melodisch</option><option value="terz">Terzen (Dur)</option><option value="dreik">Dreiklang Dur</option><option value="dreikm">Dreiklang Moll</option><option value="chrom">Chromatisch</option></select>
+    <select id="exKey" aria-label="Tonart"></select>
+    <select id="exOct" aria-label="Oktave"><option value="2">Oktave 2</option><option value="3">Oktave 3</option><option value="4">Oktave 4</option><option value="5">Oktave 5</option></select>
+    <select id="exDir" aria-label="Richtung"><option value="up">aufwärts</option><option value="updown">auf und ab</option></select>
+    <select id="exLen" aria-label="Notenlänge"><option value="1">1 Schlag pro Ton</option><option value="2">2 Schläge pro Ton</option><option value="4">4 Schläge pro Ton</option></select>
+  </div>
+  <div class="rowc"><button id="exListen">♪ Anhören</button><button class="primary" id="exGo">▶ Übung starten</button></div>
+  <div class="exnow"><div class="exbig" id="exBig">–</div><div><div id="exSt">Tempo und Taktart kommen vom Metronom. Das Mikrofon startet automatisch.</div><div class="muted" id="exSub">Tipp: Mit Kopfhörern stört das Metronom die Messung nicht.</div></div></div>
+  <div class="chips" id="exChips"></div>
+  <div class="score" id="exScore"></div>
+</div>
+<div class="card rec">
+  <h2>Aufnahmen</h2>
+  <div class="rowc"><button class="primary" id="recGo">● Aufnehmen</button><span id="recT" class="muted">0:00</span></div>
+  <div id="recList"><p class="muted" style="text-align:center;margin:0">Noch keine Aufnahmen. Sie bleiben gespeichert, bis du die Seite schliesst.</p></div>
+</div>
+
+<style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 .ht .row{grid-template-columns:minmax(0,8.5em) minmax(0,5.5em) minmax(0,1fr) 3.6em}
 .ht .row .nn{white-space:nowrap}
@@ -188,6 +262,10 @@ input[type=number]{width:6.5em;text-align:right}
     <div class="field"><input type="range" id="a4r" min="415" max="466" step="0.5" aria-label="Kammerton"></div>
     <div class="field pre" id="pre"></div>
     <div class="field"><label for="names">Notennamen</label><select id="names"><option value="de">Deutsch (H, B, Fis)</option><option value="int">International (B, B♭, F♯)</option></select></div>
+    <div class="field"><label for="tr">Instrument</label><select id="tr"><option value="0">C · klingend notiert</option><option value="2">B · Trompete, Kornett, Flügelhorn, Klarinette</option><option value="14">B · Tenorhorn, Bariton, Euphonium, Tenorsax (Violinschl.)</option><option value="9">Es · Altsax, Althorn</option><option value="-3">Es · Es-Kornett, Es-Klarinette</option><option value="21">Es · Baritonsax</option><option value="7">F · Horn</option><option value="3">A · A-Klarinette</option></select></div>
+    <div class="field"><label for="temp">Stimmung</label><select id="temp"><option value="et">Gleichstufig</option><option value="rein">Rein</option><option value="pyth">Pythagoreisch</option></select><select id="key" aria-label="Grundton der Stimmung"></select></div>
+    <div class="field"><label for="react">Reaktion der Nadel</label><select id="react"><option value="fast">schnell</option><option value="mid">mittel</option><option value="calm">ruhig</option></select></div>
+    <div class="field"><label for="mode">Modus</label><select id="mode"><option value="inst">Instrument (grün bei ±5 Cent)</option><option value="voice">Gesang (grün bei ±10 Cent, ruhiger)</option></select></div>
     <div class="field"><label for="fmax">Bereich bis</label><select id="fmax"><option value="2000">2 kHz</option><option value="5000">5 kHz</option><option value="10000">10 kHz</option></select></div>
     <h2 style="margin-top:18px">Testton &amp; Audiodatei</h2>
     <div class="field"><select id="tTimbre" aria-label="Klangfarbe"><option value="sinus">Sinus</option><option value="floete">Flötenähnlich</option><option value="klar">Klarinettenähnlich</option><option value="str">Streicherähnlich</option><option value="blech">Blechähnlich</option></select><select id="tNote" aria-label="Ton"></select><button id="bTone">▶ Testton</button></div>
@@ -206,6 +284,8 @@ details p{max-width:75ch;margin:.5em 0;font-size:13.5px}
   <p>Der 1. Oberton (2×) liegt eine Oktave höher, der 2. Oberton (3×) eine Oktave plus Quinte, der 3. Oberton (4×) zwei Oktaven. Bei ca. 5× erscheint die grosse Terz – daraus entsteht der Dur-Akkord in der Naturtonreihe.</p>
   <p>Die Markierungen <b>Durterz −14</b> und <b>Mollterz +16</b> zeigen, wo eine rein gestimmte Terz im Akkord liegt: Spielst du die Terz eines Dur-Akkords, stimmst du sie etwa 14 Cent tiefer als das Stimmgerät, die Terz eines Moll-Akkords etwa 16 Cent höher.</p>
   <p>Die runde Ansicht wächst mit der Tonqualität: sauberer, gleichmässiger, gut hörbarer und sauber gestimmter Ton = grosser, leuchtender Kreis.</p>
+  <p><b>Instrument</b> stellt die Notennamen auf dein transponierendes Instrument um (z. B. B-Trompete: klingendes G wird als A angezeigt). <b>Stimmung «rein»</b> stimmt alle Töne rein zum gewählten Grundton, z. B. für Akkorde in einer Tonart; die Terz-Markierungen verschwinden dann, weil sie schon eingerechnet sind.</p>
+  <p><b>Üben mit Auswertung:</b> Nach einem Takt Einzählen zeigt die App jeden Ton an. Gemessen wird jeweils in der Mitte der Note; grün = höchstens 10 Cent daneben, orange = bis 25 Cent, rot = weiter daneben, falscher Ton oder kein Ton.</p>
   <p>Für gute Ergebnisse: ruhiger Raum, einzelner gehaltener Ton, Gerät 0,5–1 m vom Instrument.</p>
 </details>
 </div>
@@ -215,7 +295,7 @@ details p{max-width:75ch;margin:.5em 0;font-size:13.5px}
 const $=id=>document.getElementById(id);
 const ND=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 const NI=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'];
-const st={a4:440,names:'de',fmax:5000,view:'bars'};
+const st={a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'mid',mode:'inst',bpm:80,beats:4,sub:1,acc:true,mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exKey:0,exOct:4,exDir:'updown',exLen:2};
 try{Object.assign(st,JSON.parse(localStorage.getItem('klang-set')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}};
 const FMIN=40;
@@ -223,7 +303,17 @@ let ctx=null,an=null,tbuf=null,fbuf=null,yin=null;
 let stream=null,micSrc=null,oscs=null,fileSrc=null,frozen=false,frame=0;
 let f0=0,harm=[],hist=[],feat=null,colors={},yinD=1,qT=0,curC=0;
 
-const noteOf=f=>{const n=12*Math.log2(f/st.a4)+69,r=Math.round(n);return{midi:r,cents:(n-r)*100,name:(st.names==='de'?ND:NI)[(r%12+12)%12],oct:Math.floor(r/12)-1}};
+const TEMPS={et:[0,0,0,0,0,0,0,0,0,0,0,0],rein:[0,11.73,3.91,15.64,-13.69,-1.96,-9.78,1.96,13.69,-15.64,17.6,-11.73],pyth:[0,-9.78,3.91,-5.87,7.82,-1.96,11.73,1.96,-7.82,5.87,-3.91,9.78]};
+const pcN=pc=>(st.names==='de'?ND:NI)[(pc%12+12)%12];
+const off=m=>(TEMPS[st.temp]||TEMPS.et)[((m-st.key)%12+12)%12];
+const tgtHz=m=>st.a4*2**((m-69)/12)*2**(off(m)/1200);
+const wName=m=>{const w=m+(+st.tr);return pcN(w)+(Math.floor(w/12)-1)};
+const noteOf=f=>{let r=Math.round(12*Math.log2(f/st.a4)+69),c=1200*Math.log2(f/tgtHz(r));
+  for(const q of[r-1,r+1]){const cq=1200*Math.log2(f/tgtHz(q));if(Math.abs(cq)<Math.abs(c)){r=q;c=cq}}
+  const w=r+(+st.tr);return{midi:r,cents:c,name:pcN(w),oct:Math.floor(w/12)-1}};
+const TOL=()=>st.mode==='voice'?10:5;
+const ALPHA=()=>({fast:.75,mid:.35,calm:.15}[st.react]||.35)*(st.mode==='voice'?.6:1);
+let dispC=0,lastM=-1,pvh=[],sbLast=0,sbMute=0;
 const midiHz=m=>st.a4*2**((m-69)/12);
 
 function ensureCtx(){
@@ -235,6 +325,7 @@ function ensureCtx(){
   if(ctx.state==='suspended')ctx.resume();
 }
 function stopAll(){
+  if(rec){try{rec.stop()}catch(e){}}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
   if(micSrc){try{micSrc.disconnect()}catch(e){}micSrc=null}
   if(oscs){oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=null;$('bTone').textContent='▶ Testton'}
@@ -243,15 +334,15 @@ function stopAll(){
 }
 function setSrc(t,on){const c=$('srcChip');c.innerHTML='<b></b>';c.append(t);$('srcChip').classList.toggle('on',!!on)}
 
-$('bMic').onclick=async()=>{
-  if(stream){stopAll();setSrc('Keine Quelle');return}
+$('bMic').onclick=()=>{if(stream){stopAll();setSrc('Keine Quelle');return}startMic()};
+async function startMic(){
   ensureCtx();stopAll();
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     micSrc=ctx.createMediaStreamSource(stream);micSrc.connect(an);
-    $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').textContent='■ Mikrofon stoppen';
-  }catch(e){$('msg').classList.add('show');setSrc('Mikrofon gesperrt')}
-};
+    $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').textContent='■ Mikrofon stoppen';return true;
+  }catch(e){$('msg').classList.add('show');setSrc('Mikrofon gesperrt');return false}
+}
 $('bFreeze').onclick=()=>{frozen=!frozen;$('bFreeze').setAttribute('aria-pressed',frozen);$('bFreeze').textContent=frozen?'Weiter':'Einfrieren'};
 
 const TIMBRE={sinus:[1],floete:[1,.3,.1,.04],klar:[1,.04,.65,.03,.45,.02,.28,.01,.16,.01,.08],str:Array.from({length:18},(_,i)=>1/(i+1)),blech:[.45,.75,1,.95,.8,.65,.5,.38,.28,.2,.14,.1,.07,.05]};
@@ -275,8 +366,7 @@ $('file').onchange=async e=>{
   try{
     const buf=await f.arrayBuffer();
     const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
-    fileSrc=ctx.createBufferSource();fileSrc.buffer=ab;fileSrc.connect(an);fileSrc.connect(ctx.destination);
-    fileSrc.onended=()=>{fileSrc=null;setSrc('Datei fertig')};fileSrc.start();setSrc('Datei: '+f.name.slice(0,24),true);
+    playBuffer(ab,'Datei: '+f.name.slice(0,24));
   }catch(err){setSrc('Datei nicht lesbar')}
 };
 
@@ -309,10 +399,14 @@ function pitch(x,sr){
 const P=[['Sinus / Stimmgabel',20,5000,1,1,1,3],['Querflöte / Pfeifen',250,2400,3,1.4,1.2,6],['Klarinette',140,1600,7,2.6,3.5,6],['Saxophon',100,900,9,3.2,1.2,8],['Trompete / Kornett',160,1050,11,4.3,1.1,5],['Posaune / Euphonium',55,520,11,4,1.1,5],['Tuba',28,350,7,2.6,1.1,5],['Geige / Bratsche',130,2700,11,3.6,1,8],['Cello / Kontrabass',40,700,10,3.4,1,8],['Gitarre',80,1000,7,2.6,1,6],['Klavier',27,4200,6,2.1,1,5],['Gesang',80,1100,7,2.8,1,30],['Sprache',70,380,6,2.6,1,110]];
 
 function analyze(){
+  if(performance.now()<sbMute)return;
   an.getFloatTimeDomainData(tbuf);
   const x=tbuf.subarray(tbuf.length-4096);let r=0;for(let i=0;i<x.length;i++)r+=x[i]*x[i];r=Math.sqrt(r/x.length);
   $('lvl').style.width=Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+60)/60*100))+'%';
   const sr=ctx.sampleRate,f=r>.006?pitch(x,sr):0;
+  const tn=performance.now();
+  if(!f){if(pvh.length&&pvh[pvh.length-1].c!==null)pvh.push({t:tn,c:null})}else{pvh.push({t:tn,c:noteOf(f).cents})}
+  while(pvh.length&&pvh[0].t<tn-10000)pvh.shift();
   if(!f){f0=0;harm=[];qT=0;if(hist.length)hist.length=0;$('tuner').classList.remove('intune','near');$('mkD').classList.remove('on');$('mkM').classList.remove('on');return}
   f0=f;const bin=sr/an.fftSize;harm=[];
   for(let n=1;n<=12;n++){const fc=n*f;if(fc>sr/2-200)break;
@@ -324,17 +418,21 @@ function analyze(){
   const sa=harm.reduce((s,h)=>s+h.a,0),now={H:harm.filter(h=>h.db>ref-30).length,c:harm.reduce((s,h)=>s+h.n*h.a,0)/sa,oe:Math.min(8,(A(3)+A(5)+A(7)+.02)/(A(2)+A(4)+A(6)+.02)),j:hist.length>4?jit:8,f};
   if(!feat)feat=now;else for(const k in now)feat[k]+=(now[k]-feat[k])*.25;
   const cl01=v=>Math.max(0,Math.min(1,v)),clar=cl01((.32-yinD)/.3),lev=cl01((20*Math.log10(r)+55)/35),stab=Math.exp(-Math.max(0,(hist.length>4?jit:8)-3)/25);
-  curC=noteOf(f).cents;qT=cl01(clar*Math.sqrt(lev)*stab*(.55+.45*Math.exp(-Math.abs(curC)/12)));
+  curC=noteOf(f).cents;exSample(f);
+  if(st.sb&&!drone&&hist.length>=8&&jit<10&&tn-sbLast>2600&&!(ex&&ex.state!=='idle')){const m=noteOf(f).midi;sbLast=tn;sbMute=tn+1500;playTone(tgtHz(m),1.1,'orgel',.3)}qT=cl01(clar*Math.sqrt(lev)*stab*(.55+.45*Math.exp(-Math.abs(curC)/12)));
   show();
 }
 function show(){
-  const n=noteOf(f0),cl=Math.max(-50,Math.min(50,n.cents));
+  const n=noteOf(f0);
+  if(n.midi!==lastM){dispC=n.cents;lastM=n.midi}else dispC+=(n.cents-dispC)*ALPHA();
+  const cl=Math.max(-50,Math.min(50,dispC));
   $('nName').innerHTML=`${n.name}<sub>${n.oct}</sub>`;$('nHz').textContent=f0.toFixed(1)+' Hz';
-  $('nTarget').textContent=`Soll ${midiHz(n.midi).toFixed(1)} Hz bei a′ = ${st.a4} Hz`;
-  $('nCents').textContent=(n.cents>0?'+':'')+n.cents.toFixed(0)+' Cent';
-  $('needle').style.left=(50+cl)+'%';$('needle').classList.toggle('ok',Math.abs(n.cents)<5);
-  const ac=Math.abs(n.cents);$('tuner').classList.toggle('intune',ac<5);$('tuner').classList.toggle('near',ac>=5&&ac<10);
-  $('mkD').classList.toggle('on',Math.abs(n.cents+14)<3);$('mkM').classList.toggle('on',Math.abs(n.cents-16)<3);
+  $('nTarget').textContent=`Soll ${tgtHz(n.midi).toFixed(1)} Hz · a′ = ${st.a4} Hz`+(+st.tr?` · klingend ${pcN(n.midi)}${Math.floor(n.midi/12)-1}`:'')+(st.temp!=='et'?` · ${st.temp==='rein'?'rein':'pythagoreisch'} in ${pcN(st.key+(+st.tr))}`:'');
+  $('nCents').textContent=(dispC>0?'+':'')+dispC.toFixed(0)+' Cent';
+  const T=TOL(),ac=Math.abs(dispC);
+  $('needle').style.left=(50+cl)+'%';$('needle').classList.toggle('ok',ac<T);
+  $('tuner').classList.toggle('intune',ac<T);$('tuner').classList.toggle('near',ac>=T&&ac<2*T);
+  $('mkD').classList.toggle('on',Math.abs(dispC+14)<3);$('mkM').classList.toggle('on',Math.abs(dispC-16)<3);
   const lbl=k=>k===1?'Grundton':`${k-1}. Oberton`;
   $('hList').classList.remove('muted');
   $('hList').innerHTML=harm.map(h=>{const m=noteOf(h.f);return `<div class="row"><span>${lbl(h.n)} <span class="muted">${h.n}×</span></span><span class="nn">${m.name}${m.oct} <span class="muted">${m.cents>0?'+':''}${m.cents.toFixed(0)}</span></span><span class="b"><i style="width:${(h.a*100).toFixed(0)}%;background:${h.n===1?'var(--brass)':'var(--hi)'}"></i></span><span class="v">${Math.round(h.f)} Hz</span></div>`}).join('');
@@ -371,6 +469,135 @@ function draw(){if(!colors.Brass)readColors();if(st.view==='ring')return drawRin
   let last=-1e9;g.font=`600 ${12*d}px Inter,sans-serif`;
   harm.forEach(h=>{if(h.f>fmax)return;const X=fx(h.f);if(X-last<22*d)return;last=X;g.fillStyle=h.n===1?colors.Brass:colors.Hi;g.fillText(h.n===1?'G':h.n+'×',X,15*d)});
 }
+
+/* ===== Erweiterungen: Klangerzeugung ===== */
+function playBuffer(ab,label){fileSrc=ctx.createBufferSource();fileSrc.buffer=ab;fileSrc.connect(an);fileSrc.connect(ctx.destination);
+  fileSrc.onended=()=>{fileSrc=null;setSrc('Wiedergabe fertig')};fileSrc.start();setSrc(label,true)}
+const SND={orgel:[1,.55,.3,.22,.12,.08],sinus:[1],blech:TIMBRE.blech,str:TIMBRE.str};
+const waves={};function wave(k){if(!waves[k]){const h=SND[k]||[1],re=new Float32Array(h.length+1),im=new Float32Array(h.length+1);h.forEach((a,i)=>im[i+1]=a);waves[k]=ctx.createPeriodicWave(re,im)}return waves[k]}
+function playTone(fr,dur,snd,vol,t){ensureCtx();t=t||ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.setPeriodicWave(wave(snd||'orgel'));o.frequency.value=fr;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.3,t+.03);g.gain.setValueAtTime(vol||.3,t+Math.max(.05,dur-.08));g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+.05)}
+
+/* Referenzton / Bordun */
+let drone=null;
+function droneStop(){if(!drone)return;const t=ctx.currentTime;drone.g.gain.cancelScheduledValues(t);drone.g.gain.setValueAtTime(drone.g.gain.value,t);drone.g.gain.linearRampToValueAtTime(0,t+.12);drone.o.forEach(o=>o.stop(t+.15));drone=null;markWheel()}
+function droneStart(pc){ensureCtx();droneStop();const wm=12*(st.rOct+1)+pc,cm=wm-(+st.tr),fr=tgtHz(cm),g=ctx.createGain();g.gain.value=0;
+  const os=[fr].concat(st.fifth?[fr*1.5]:[]).map((f,i)=>{const o=ctx.createOscillator();o.setPeriodicWave(wave(st.rsnd));o.frequency.value=f;const gg=ctx.createGain();gg.gain.value=i?.6:1;o.connect(gg);gg.connect(g);o.start();return o});
+  g.connect(ctx.destination);g.gain.linearRampToValueAtTime(st.rvol*.4,ctx.currentTime+.08);drone={o:os,g,pc};markWheel()}
+function buildWheel(){const w=$('wheel');w.querySelectorAll('.nt').forEach(b=>b.remove());
+  for(let pc=0;pc<12;pc++){const b=document.createElement('button');b.className='nt';b.dataset.pc=pc;b.style.setProperty('--a',pc*30+'deg');b.textContent=pcN(pc);w.appendChild(b)}markWheel()}
+function markWheel(){document.querySelectorAll('#wheel .nt').forEach(b=>b.classList.toggle('on',!!drone&&+b.dataset.pc===drone.pc));$('refOct').textContent=st.rOct}
+$('wheel').onclick=e=>{const b=e.target.closest('.nt');if(!b)return;const pc=+b.dataset.pc;if(drone&&drone.pc===pc)droneStop();else droneStart(pc)};
+$('octM').onclick=()=>{st.rOct=Math.max(1,st.rOct-1);save();if(drone)droneStart(drone.pc);else markWheel()};
+$('octP').onclick=()=>{st.rOct=Math.min(7,st.rOct+1);save();if(drone)droneStart(drone.pc);else markWheel()};
+$('refStop').onclick=()=>droneStop();
+$('refSnd').value=st.rsnd;$('refSnd').onchange=e=>{st.rsnd=e.target.value;save();if(drone)droneStart(drone.pc)};
+$('refFifth').checked=st.fifth;$('refFifth').onchange=e=>{st.fifth=e.target.checked;save();if(drone)droneStart(drone.pc)};
+$('refVol').value=st.rvol;$('refVol').oninput=e=>{st.rvol=+e.target.value;save();if(drone)drone.g.gain.setTargetAtTime(st.rvol*.4,ctx.currentTime,.03)};
+$('sb').checked=st.sb;$('sb').onchange=e=>{st.sb=e.target.checked;save()};
+
+/* Metronom */
+const met={on:false,next:0,k:0,timer:null};const beatQ=[];let taps=[];
+function clickAt(t,type){const o=ctx.createOscillator(),g=ctx.createGain(),v=st.mvol*(type===2?1:type===1?.7:.35);o.frequency.value=type===2?1760:type===1?1180:900;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.06)}
+function sched(){const sub=+st.sub,step=60/st.bpm/sub;while(met.next<ctx.currentTime+.12){const k=met.k,isBeat=k%sub===0,b=Math.floor(k/sub);
+  if(isBeat){const first=b%st.beats===0&&st.beats>1;clickAt(met.next,first&&st.acc?2:1);beatQ.push({t:met.next,b:b%st.beats,i:b})}else clickAt(met.next,0);
+  met.k++;met.next+=step}}
+function metStart(){ensureCtx();metStop();met.on=true;met.k=0;met.next=ctx.currentTime+.12;sched();met.timer=setInterval(sched,25);$('metGo').textContent='■ Metronom stoppen'}
+function metStop(){if(met.timer)clearInterval(met.timer);met.timer=null;met.on=false;beatQ.length=0;$('metGo').textContent='▶ Metronom starten';[...$('dots').children].forEach(d=>d.classList.remove('on'))}
+function buildDots(){$('dots').innerHTML=Array.from({length:st.beats},(_,i)=>`<i class="${i===0&&st.beats>1?'acc':''}"></i>`).join('')}
+let dotOff=0;
+function tickQ(){const now=ctx.currentTime;while(beatQ.length&&beatQ[0].t<=now){const e=beatQ.shift();const ds=$('dots').children;[...ds].forEach((d,i)=>d.classList.toggle('on',i===e.b));dotOff=performance.now()+110;if(ex&&ex.state!=='idle')exBeat(e)}
+  if(dotOff&&performance.now()>dotOff){dotOff=0;[...$('dots').children].forEach(d=>d.classList.remove('on'))}}
+function setBpm(v){st.bpm=Math.max(30,Math.min(252,Math.round(+v||80)));$('bpmV').textContent=st.bpm;$('bpmR').value=st.bpm;save()}
+$('bpmR').oninput=e=>setBpm(e.target.value);
+document.querySelectorAll('.bd').forEach(b=>b.onclick=()=>setBpm(st.bpm+(+b.dataset.d)));
+$('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=2){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}};
+$('beats').value=st.beats;$('beats').onchange=e=>{st.beats=+e.target.value;save();buildDots()};
+$('sub').value=st.sub;$('sub').onchange=e=>{st.sub=+e.target.value;save()};
+$('acc').checked=st.acc;$('acc').onchange=e=>{st.acc=e.target.checked;save()};
+$('mVol').value=st.mvol;$('mVol').oninput=e=>{st.mvol=+e.target.value;save()};
+$('metGo').onclick=()=>{if(ex&&ex.state!=='idle')exStop('Übung abgebrochen.');if(met.on)metStop();else metStart()};
+
+/* Tonhöhenverlauf */
+const pv=$('pv'),pg=pv.getContext('2d');
+const pro=new ResizeObserver(()=>{const d=devicePixelRatio||1;pv.width=pv.clientWidth*d;pv.height=pv.clientHeight*d});pro.observe(pv);
+let pvStat=0;
+function drawPV(){const d=devicePixelRatio||1,W=pv.width,H=pv.height;if(!W)return;pg.clearRect(0,0,W,H);
+  const T=TOL(),R=50,y=c=>H/2-Math.max(-R,Math.min(R,c))/R*(H/2-6*d),now=performance.now();
+  pg.fillStyle='rgba(45,220,165,.22)';pg.fillRect(0,y(T),W,y(-T)-y(T));
+  pg.strokeStyle='rgba(255,255,255,.35)';pg.lineWidth=d;pg.beginPath();pg.moveTo(0,H/2);pg.lineTo(W,H/2);pg.stroke();
+  pg.fillStyle='rgba(255,255,255,.55)';pg.font=`${10*d}px -apple-system,system-ui,sans-serif`;pg.fillText('+50',4*d,11*d);pg.fillText('−50',4*d,H-4*d);
+  pg.strokeStyle='#fff';pg.lineWidth=2.2*d;pg.lineJoin='round';pg.beginPath();let pen=false;
+  for(const p of pvh){if(p.c===null){pen=false;continue}const x=W-(now-p.t)/10000*W,yy=y(p.c);if(pen)pg.lineTo(x,yy);else{pg.moveTo(x,yy);pen=true}}pg.stroke();
+  if(now>pvStat){pvStat=now+400;const r=pvh.filter(p=>p.c!==null&&p.t>now-3000).map(p=>p.c);
+    if(r.length>4){const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length);$('pvA').textContent='Ø '+(m>0?'+':'')+m.toFixed(0)+' Cent';$('pvJ').textContent='Schwankung ±'+sd.toFixed(0)+' Cent'}
+    else{$('pvA').textContent='Ø –';$('pvJ').textContent='Schwankung –'}}}
+
+/* Üben mit Auswertung */
+const SC={dur:[0,2,4,5,7,9,11,12],molln:[0,2,3,5,7,8,10,12],mollh:[0,2,3,5,7,8,11,12],mollm:[0,2,3,5,7,9,11,12],chrom:[0,1,2,3,4,5,6,7,8,9,10,11,12]};
+let ex={state:'idle'};
+function exSeq(){const t=st.exType,base=12*(+st.exOct+1)+(+st.exKey)-(+st.tr);let up,down=null;
+  if(t==='terz'){const d=[0,2,4,5,7,9,11,12,14,16];up=[];for(let i=0;i<8;i++)up.push(d[i],d[i+2])}
+  else if(t==='dreik')up=[0,4,7,12];else if(t==='dreikm')up=[0,3,7,12];
+  else{up=SC[t]||SC.dur;if(t==='mollm')down=SC.molln.slice(0,-1).reverse()}
+  let seq=up.slice();if(st.exDir==='updown'){if(t==='terz'){const dn=[];for(let i=up.length-2;i>=0;i-=2)dn.push(up[i+1],up[i]);seq=seq.concat(dn.slice(2))}else seq=seq.concat(down||up.slice(0,-1).reverse())}
+  return seq.map(x=>base+x)}
+function chipsHTML(){return ex.notes.map((m,i)=>{const r=ex.res[i];let cls='',sm='';if(r){if(r.c===null){cls='b';sm='kein Ton'}else if(r.wrong){cls='b';sm='falsch'}else{const a=Math.abs(r.c);cls=a<=2*TOL()?'g':a<=25?'m':'b';sm=(r.c>0?'+':'')+r.c.toFixed(0)}}
+  return `<span class="${cls} ${i===ex.i&&ex.state==='run'?'cur':''}">${wName(m)}<small>${sm||'&nbsp;'}</small></span>`}).join('')}
+function exRender(){$('exChips').innerHTML=chipsHTML()}
+async function exStart(){if(!stream){const ok=await startMic();if(!ok){$('exSt').textContent='Für die Übung braucht es das Mikrofon.';return}}
+  droneStop();ex={state:'count',notes:exSeq(),res:[],i:-1,samples:[],per:+st.exLen,cnt:st.beats>1?st.beats:4};$('exScore').textContent='';
+  exRender();$('exGo').textContent='■ Abbrechen';$('exSt').textContent='Einzählen …';$('exSub').textContent=`${ex.notes.length} Töne · ${st.bpm} BPM`;metStart()}
+function exStop(msg){metStop();ex.state='idle';$('exGo').textContent='▶ Übung starten';if(msg)$('exSt').textContent=msg;$('exBig').textContent='–';if(ex.notes)exRender()}
+function exFinal(i){if(i<0||i>=ex.notes.length||ex.res[i])return;const s=ex.samples.slice().sort((a,b)=>a-b);
+  if(s.length<3){ex.res[i]={c:null}}else{const md=s[Math.floor(s.length/2)];ex.res[i]={c:md,wrong:Math.abs(md)>60}}}
+function exBeat(e){const k=e.i-ex.cnt;
+  if(k<0){$('exBig').textContent=String(e.i+1);$('exSt').textContent='Einzählen …';return}
+  if(k%ex.per)return;const idx=k/ex.per;exFinal(idx-1);
+  if(idx<ex.notes.length){ex.state='run';ex.i=idx;ex.t0=e.t;ex.samples=[];$('exBig').textContent=wName(ex.notes[idx]);$('exSt').textContent=`Ton ${idx+1} von ${ex.notes.length}`;exRender()}
+  else exDone()}
+function exSample(f){if(!ex||ex.state!=='run'||ex.i<0)return;const el=ctx.currentTime-ex.t0,dur=ex.per*60/st.bpm;if(el>dur*.25&&el<dur*.95)ex.samples.push(1200*Math.log2(f/tgtHz(ex.notes[ex.i])))}
+function exDone(){const pts=ex.res.map(r=>!r||r.c===null||r.wrong?0:Math.max(0,100-Math.max(0,Math.abs(r.c)-5)*2.2));
+  const sc=Math.round(pts.reduce((a,b)=>a+b,0)/pts.length),ok=ex.res.filter(r=>r&&r.c!==null&&!r.wrong),avg=ok.length?ok.reduce((a,r)=>a+r.c,0)/ok.length:0;
+  ex.i=-1;exStop();$('exScore').textContent=`Treffsicherheit ${sc} %`;
+  $('exSt').textContent=ok.length?`Ø ${avg>0?'+':''}${avg.toFixed(0)} Cent · `+(Math.abs(avg)<4?'Tendenz: sehr ausgeglichen':avg>0?'Tendenz: eher zu hoch':'Tendenz: eher zu tief'):'Es wurde kein Ton erkannt.';
+  $('exSub').textContent=`${ex.res.filter(r=>r&&r.c!==null&&!r.wrong&&Math.abs(r.c)<=2*TOL()).length} von ${ex.notes.length} Tönen im grünen Bereich`}
+$('exGo').onclick=()=>{if(ex.state!=='idle')exStop('Übung abgebrochen.');else exStart()};
+$('exListen').onclick=()=>{ensureCtx();const ns=exSeq(),d=(+st.exLen)*60/st.bpm,t0=ctx.currentTime+.1;ns.forEach((m,i)=>playTone(tgtHz(m),d*.92,'orgel',.28,t0+i*d));$('exSt').textContent='Vorspielen …';setTimeout(()=>{if(ex.state==='idle')$('exSt').textContent='Jetzt du!'},ns.length*d*1000+200)};
+function fillKeys(){const opts=Array.from({length:12},(_,pc)=>`<option value="${pc}">${pcN(pc)}</option>`).join('');
+  $('exKey').innerHTML=opts;$('exKey').value=st.exKey;
+  $('key').innerHTML=Array.from({length:12},(_,pc)=>`<option value="${pc}">Grundton ${pcN(pc+(+st.tr))}</option>`).join('');$('key').value=((st.key%12)+12)%12;$('key').hidden=st.temp==='et'}
+['exType','exOct','exDir','exLen'].forEach(id=>{$(id).value=st[id];$(id).onchange=e=>{st[id]=e.target.value;save()}});
+$('exKey').onchange=e=>{st.exKey=+e.target.value;save()};
+
+/* Aufnahmen */
+let rec=null,recT0=0,takeN=0;const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('recGo').onclick=async()=>{if(rec){rec.stop();return}
+  if(!window.MediaRecorder){$('recT').textContent='Aufnehmen wird von diesem Browser nicht unterstützt';return}
+  if(!stream){const ok=await startMic();if(!ok){$('recT').textContent='Mikrofon nötig';return}}
+  const ch=[];const r=new MediaRecorder(stream);rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  r.onstop=()=>{const dur=(performance.now()-recT0)/1000;rec=null;$('recGo').textContent='● Aufnehmen';if(ch.length)addTake(new Blob(ch,{type:r.mimeType||'audio/mp4'}),dur)};
+  r.start();recT0=performance.now();$('recGo').textContent='■ Stopp'};
+function addTake(blob,dur){takeN++;const url=URL.createObjectURL(blob),ext=/webm/.test(blob.type)?'webm':/ogg/.test(blob.type)?'ogg':'m4a',l=$('recList');
+  if(takeN===1)l.innerHTML='';const d=document.createElement('div');d.className='take';
+  d.innerHTML=`<div class="tt"><span>Aufnahme ${takeN} · ${fmtT(dur)}</span><button aria-label="Aufnahme löschen">×</button></div><audio controls preload="metadata"></audio><div class="rowc" style="justify-content:flex-start;margin:0"><button>Analysieren</button><a>Sichern</a></div>`;
+  d.querySelector('audio').src=url;const a=d.querySelector('a');a.href=url;a.download=`Aufnahme-${takeN}.${ext}`;
+  const bs=d.querySelectorAll('button');bs[0].onclick=()=>{URL.revokeObjectURL(url);d.remove()};
+  bs[1].onclick=async()=>{ensureCtx();try{const buf=await blob.arrayBuffer();const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});stopAll();playBuffer(ab,'Aufnahme '+d.querySelector('.tt span').textContent.split(' ·')[0].replace('Aufnahme ',''))}catch(e){setSrc('Aufnahme nicht lesbar')}};
+  l.prepend(d)}
+
+/* Einstellungen für neue Funktionen */
+function refreshNames(){fillKeys();buildWheel();if(ex.notes)exRender();$('mks').hidden=st.temp!=='et';document.querySelectorAll('.mk').forEach(m=>m.hidden=st.temp!=='et')}
+$('tr').value=String(st.tr);$('tr').onchange=e=>{st.tr=+e.target.value;save();refreshNames();if(drone)droneStart(drone.pc)};
+$('temp').value=st.temp;$('temp').onchange=e=>{st.temp=e.target.value;save();refreshNames()};
+$('key').onchange=e=>{st.key=+e.target.value;save()};
+$('react').value=st.react;$('react').onchange=e=>{st.react=e.target.value;save()};
+$('mode').value=st.mode;$('mode').onchange=e=>{st.mode=e.target.value;save()};
+$('names').addEventListener('change',refreshNames);
+setBpm(st.bpm);buildDots();refreshNames();
+
 /* Runde Ansicht: Grösse folgt der Tonqualität, mit Feder-Animation */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let qS=0,rad=0,vel=0,parts=[];const pts=new Float32Array(160);
@@ -414,7 +641,7 @@ function setView(v){st.view=v;save();[...document.querySelectorAll('.vt button')
   $('legAx').textContent=v==='ring'?'Grösse: Tonqualität · Zacken: Frequenzen (oben tief, unten hoch)':'x: Frequenz (logarithmisch) · y: Lautstärke';draw()}
 document.querySelector('.vt').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
 setView(st.view==='ring'?'ring':'bars');
-function loop(){requestAnimationFrame(loop);if(frozen)return;if(an){an.getFloatFrequencyData(fbuf);if(frame++%2===0)analyze()}if(an||st.view==='ring')draw()}
+function loop(){requestAnimationFrame(loop);if(ctx)tickQ();drawPV();if(rec)$('recT').textContent=fmtT((performance.now()-recT0)/1000);if(frozen)return;if(an){an.getFloatFrequencyData(fbuf);if(frame++%2===0)analyze()}if(an||st.view==='ring')draw()}
 loop();
 }
 </script>
