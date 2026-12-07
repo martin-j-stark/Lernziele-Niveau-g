@@ -54,7 +54,12 @@ option{color:#111;background:#fff}
 .msg{display:none;margin-bottom:12px;border-color:rgba(255,107,122,.6)}
 .msg.show{display:block}
 .msg p{margin:.3em 0}
-@media(max-width:560px){.ctl button{padding:0 12px;font-size:14px}.chip{padding:8px 10px;font-size:12px}.inst .name{font-size:28px}.brand small{display:none}.ctl{margin-left:0;width:100%}.ctl .primary{flex:1}}
+.ctl button,.chip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.inst .name{font-size:28px}.brand small{display:none}
+.ctl{margin-left:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ctl .chip{text-align:center;padding:10px;font-size:13px}
+.ctl button{width:100%;padding:0 12px;font-size:15px}
+.ctl .primary{grid-column:1/-1;min-height:48px;font-size:17px}}
 </style>
 <header class="top"><div class="top-in">
   <div class="brand">Klangspektrum<small>Grundton · Obertöne · Stimmgerät</small></div>
