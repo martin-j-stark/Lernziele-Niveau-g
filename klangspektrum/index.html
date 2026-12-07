@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klangspektrum live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: präzise und musikalisch, wie ein gutes Stimmgerät im Probelokal
+   IDEA: Stimmgerät im Konzertsaal – Samtvorhang, Messing, Elfenbein-Tasten
+   PICTURE: das Live-Spektrum mit markierten Teiltönen, daneben der grosse Notenname
+   COLOUR and TYPE: Aubergine-Samt, Messing als Grundton, Rosé für Obertöne; Sora + Inter
+   LAYOUT: Bedienung oben, Ton + Instrument, Spektrum gross, Teiltöne, Einstellungen */
+:root{color-scheme:light dark;--bg:light-dark(#f5efe3,#1c1120);--panel:light-dark(#fffaf1,#291a2d);--ink:light-dark(#24142b,#f3ead8);--mute:light-dark(#6c5a70,#bba9bd);--line:light-dark(#e3d6c3,#412d46);--brass:light-dark(#a8710c,#e8b24c);--hi:light-dark(#c02d52,#ff7898);--bar:light-dark(#6a4878,#8f6c9d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Sora,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:20px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+select,input[type=number]{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.muted{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<i id="cBar" style="color:var(--bar)" hidden></i><i id="cHi" style="color:var(--hi)" hidden></i><i id="cBrass" style="color:var(--brass)" hidden></i><i id="cMute" style="color:var(--mute)" hidden></i><i id="cLine" style="color:var(--line)" hidden></i>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.primary{background:var(--brass);color:#1c1120;border-color:transparent;font-weight:600}
+.chip{font-size:14px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.on{color:var(--ink);border-color:var(--brass)}
+.msg{display:none;margin-bottom:16px;border-color:var(--hi)}
+.msg.show{display:block}
+.msg p{margin:.3em 0}
+</style>
+<div class="top">
+  <div>
+    <h1>Klangspektrum</h1>
+    <div class="muted">Grundton, Obertöne und Instrument – live gemessen</div>
+  </div>
+  <div class="ctl">
+    <button class="primary" id="bMic">🎤 Mikrofon starten</button>
+    <button id="bFreeze" aria-pressed="false">Einfrieren</button>
+    <span class="chip" id="srcChip">Keine Quelle</span>
+  </div>
+</div>
+<div class="card msg" id="msg">
+  <p><b>Das Mikrofon ist hier gesperrt.</b> Im Claude-Fenster lässt der Browser keinen Mikrofonzugriff zu.</p>
+  <p class="muted">Öffne die HTML-Datei direkt in Chrome, Edge oder Safari (über https oder lokal am Computer), dann funktioniert die Live-Messung. Bis dahin kannst du unten einen Testton abspielen oder eine Audiodatei analysieren.</p>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.note{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.big{font-size:clamp(64px,11vw,104px);font-weight:700;color:var(--brass);min-width:2.2ch}
+.big sub{font-size:.38em;color:var(--ink);font-weight:500;vertical-align:baseline}
+.hz{font-family:Sora,sans-serif;font-size:28px;white-space:nowrap}
+.meter{position:relative;height:38px;margin-top:14px;border-radius:10px;background:linear-gradient(90deg,var(--hi) 0,transparent 30%,transparent 70%,var(--hi) 100%);opacity:.95;border:1px solid var(--line)}
+.meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mute)}
+.needle{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);left:50%;transition:left .12s}
+.needle.ok{background:var(--brass)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.lvl{height:6px;border-radius:3px;background:var(--line);margin-top:12px;overflow:hidden}
+.lvl i{display:block;height:100%;width:0;background:var(--mute)}
+.inst .name{font-family:Sora,sans-serif;font-size:30px;font-weight:700;margin:4px 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.row .b{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--bar)}
+.row .v{text-align:right;white-space:nowrap;color:var(--mute)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="grid">
+  <div class="card">
+    <div class="note">
+      <div class="big" id="nName">–</div>
+      <div>
+        <div class="hz" id="nHz">– Hz</div>
+        <div class="muted" id="nTarget">Spiel einen Ton oder sprich</div>
+      </div>
+    </div>
+    <div class="meter" aria-label="Abweichung in Cent"><div class="needle" id="needle"></div></div>
+    <div class="scale"><span>−50 Cent</span><span id="nCents">0</span><span>+50 Cent</span></div>
+    <div class="lvl" title="Eingangspegel"><i id="lvl"></i></div>
+  </div>
+  <div class="card inst">
+    <div class="muted">Vermutete Klangquelle</div>
+    <div class="name" id="iName">–</div>
+    <div id="iList"></div>
+    <div class="muted" style="margin-top:10px">Grobe Schätzung aus Tonhöhe, Obertonmuster und Tonhöhenschwankung.</div>
+  </div>
+</div>
+
+<style>
+.fig{position:relative;height:clamp(260px,42vw,420px)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.spec{padding:12px 12px 6px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);padding:6px 6px 4px}
+.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+</style>
+<div class="card spec">
+  <div class="fig"><canvas id="cv"></canvas></div>
+  <div class="leg"><span><b style="background:var(--brass)"></b>Grundton</span><span><b style="background:var(--hi)"></b>Obertöne</span><span><b style="background:var(--bar)"></b>übrige Frequenzen</span><span>x: Frequenz (logarithmisch) · y: Lautstärke</span></div>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.ht .row{grid-template-columns:minmax(0,8.5em) minmax(0,5.5em) minmax(0,1fr) 3.6em}
+.ht .row .nn{white-space:nowrap}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.field label{min-width:8em}
+input[type=range]{flex:1 1 160px;accent-color:var(--brass);min-height:44px}
+.pre button{min-width:58px;padding:0 10px}
+.pre button.sel{border-color:var(--brass);color:var(--brass);font-weight:600}
+input[type=number]{width:6.5em;text-align:right}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="two">
+  <div class="card ht">
+    <h2>Teiltöne</h2>
+    <div id="hList" class="muted">Noch kein Ton erkannt.</div>
+  </div>
+  <div class="card">
+    <h2>Einstellungen</h2>
+    <div class="field"><label for="a4">Kammerton a′ (A4)</label><input type="number" id="a4" min="400" max="480" step="0.5"><span>Hz</span></div>
+    <div class="field"><input type="range" id="a4r" min="415" max="466" step="0.5" aria-label="Kammerton"></div>
+    <div class="field pre" id="pre"></div>
+    <div class="field"><label for="names">Notennamen</label><select id="names"><option value="de">Deutsch (H, B, Fis)</option><option value="int">International (B, B♭, F♯)</option></select></div>
+    <div class="field"><label for="fmax">Bereich bis</label><select id="fmax"><option value="2000">2 kHz</option><option value="5000">5 kHz</option><option value="10000">10 kHz</option></select></div>
+    <h2 style="margin-top:18px">Testton &amp; Audiodatei</h2>
+    <div class="field"><select id="tTimbre" aria-label="Klangfarbe"><option value="sinus">Sinus</option><option value="floete">Flötenähnlich</option><option value="klar">Klarinettenähnlich</option><option value="str">Streicherähnlich</option><option value="blech">Blechähnlich</option></select><select id="tNote" aria-label="Ton"></select><button id="bTone">▶ Testton</button></div>
+    <div class="field"><label for="file">Audiodatei</label><input type="file" id="file" accept="audio/*"></div>
+  </div>
+</div>
+
+<style>
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p{max-width:70ch;margin:.5em 0}
+</style>
+<details class="card">
+  <summary>Was zeigt die App?</summary>
+  <p>Ein Ton besteht aus einem <b>Grundton</b> (tiefste Frequenz, bestimmt die Tonhöhe) und <b>Obertönen</b> bei ganzzahligen Vielfachen davon: 2×, 3×, 4× … Ihr Lautstärke-Muster bestimmt die Klangfarbe. Eine Klarinette hat zum Beispiel kaum gerade Obertöne (2×, 4×), eine Trompete viele starke hohe Obertöne, eine Stimmgabel fast nur den Grundton.</p>
+  <p>Der 1. Oberton (2×) liegt eine Oktave höher, der 2. Oberton (3×) eine Oktave plus Quinte, der 3. Oberton (4×) zwei Oktaven. Bei ca. 5× erscheint die grosse Terz – daraus entsteht der Dur-Akkord in der Naturtonreihe.</p>
+  <p>Für gute Ergebnisse: ruhiger Raum, einzelner gehaltener Ton, Gerät 0,5–1 m vom Instrument.</p>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ND=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+const NI=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'];
+const st={a4:440,names:'de',fmax:5000};
+try{Object.assign(st,JSON.parse(localStorage.getItem('klang-set')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}};
+const FMIN=40;
+let ctx=null,an=null,tbuf=null,fbuf=null,yin=null;
+let stream=null,micSrc=null,oscs=null,fileSrc=null,frozen=false,frame=0;
+let f0=0,harm=[],hist=[],feat=null,colors={};
+
+const noteOf=f=>{const n=12*Math.log2(f/st.a4)+69,r=Math.round(n);return{midi:r,cents:(n-r)*100,name:(st.names==='de'?ND:NI)[(r%12+12)%12],oct:Math.floor(r/12)-1}};
+const midiHz=m=>st.a4*2**((m-69)/12);
+
+function ensureCtx(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=.5;an.minDecibels=-100;an.maxDecibels=-10;
+    tbuf=new Float32Array(an.fftSize);fbuf=new Float32Array(an.frequencyBinCount);yin=new Float32Array(2048);
+  }
+  if(ctx.state==='suspended')ctx.resume();
+}
+function stopAll(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(micSrc){try{micSrc.disconnect()}catch(e){}micSrc=null}
+  if(oscs){oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=null;$('bTone').textContent='▶ Testton'}
+  if(fileSrc){try{fileSrc.onended=null;fileSrc.stop()}catch(e){}fileSrc=null}
+  $('bMic').textContent='🎤 Mikrofon starten';
+}
+function setSrc(t,on){$('srcChip').textContent=t;$('srcChip').classList.toggle('on',!!on)}
+
+$('bMic').onclick=async()=>{
+  if(stream){stopAll();setSrc('Keine Quelle');return}
+  ensureCtx();stopAll();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    micSrc=ctx.createMediaStreamSource(stream);micSrc.connect(an);
+    $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').textContent='■ Mikrofon stoppen';
+  }catch(e){$('msg').classList.add('show');setSrc('Mikrofon gesperrt')}
+};
+$('bFreeze').onclick=()=>{frozen=!frozen;$('bFreeze').setAttribute('aria-pressed',frozen);$('bFreeze').textContent=frozen?'Weiter':'Einfrieren'};
+
+const TIMBRE={sinus:[1],floete:[1,.3,.1,.04],klar:[1,.04,.65,.03,.45,.02,.28,.01,.16,.01,.08],str:Array.from({length:18},(_,i)=>1/(i+1)),blech:[.45,.75,1,.95,.8,.65,.5,.38,.28,.2,.14,.1,.07,.05]};
+for(let m=36;m<=84;m++){const o=document.createElement('option');o.value=m;$('tNote').appendChild(o)}
+$('tNote').value=57;
+function fillNotes(){[...$('tNote').options].forEach(o=>{const m=+o.value,n=(st.names==='de'?ND:NI)[m%12]+(Math.floor(m/12)-1);o.textContent=n+' · '+midiHz(m).toFixed(1)+' Hz'})}
+$('bTone').onclick=()=>{
+  if(oscs){stopAll();setSrc('Keine Quelle');return}
+  ensureCtx();stopAll();
+  const h=TIMBRE[$('tTimbre').value],re=new Float32Array(h.length+1),im=new Float32Array(h.length+1);
+  h.forEach((a,i)=>im[i+1]=a);
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.setPeriodicWave(ctx.createPeriodicWave(re,im));o.frequency.value=midiHz(+$('tNote').value);
+  g.gain.value=.18;o.connect(g);g.connect(an);g.connect(ctx.destination);o.start();
+  oscs=[o];$('bTone').textContent='■ Stopp';setSrc('Testton',true);
+};
+$('tNote').onchange=$('tTimbre').onchange=()=>{if(oscs){stopAll();$('bTone').click()}};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  ensureCtx();stopAll();setSrc('Lade Datei …');
+  try{
+    const buf=await f.arrayBuffer();
+    const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+    fileSrc=ctx.createBufferSource();fileSrc.buffer=ab;fileSrc.connect(an);fileSrc.connect(ctx.destination);
+    fileSrc.onended=()=>{fileSrc=null;setSrc('Datei fertig')};fileSrc.start();setSrc('Datei: '+f.name.slice(0,24),true);
+  }catch(err){setSrc('Datei nicht lesbar')}
+};
+
+/* Einstellungen */
+const PRE=[415,432,440,442,443];
+$('pre').innerHTML=PRE.map(v=>`<button data-v="${v}">${v}</button>`).join('');
+function setA4(v){v=Math.min(480,Math.max(400,+v||440));st.a4=v;$('a4').value=v;$('a4r').value=v;
+  [...$('pre').children].forEach(b=>b.classList.toggle('sel',+b.dataset.v===v));fillNotes();save();
+  if(oscs)oscs[0].frequency.value=midiHz(+$('tNote').value)}
+$('a4').onchange=e=>setA4(e.target.value);$('a4r').oninput=e=>setA4(e.target.value);
+$('pre').onclick=e=>{if(e.target.dataset.v)setA4(e.target.dataset.v)};
+$('names').value=st.names;$('names').onchange=e=>{st.names=e.target.value;fillNotes();save()};
+$('fmax').value=st.fmax;$('fmax').onchange=e=>{st.fmax=+e.target.value;save()};
+setA4(st.a4);
+
+/* Tonhöhe (YIN) */
+function pitch(x,sr){
+  const tMin=Math.floor(sr/1700),tMax=Math.floor(sr/45),W=x.length-tMax;
+  if(yin.length<tMax+2)yin=new Float32Array(tMax+2);
+  const d=yin;d[0]=1;let run=0;
+  for(let t=1;t<=tMax+1;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}run+=s;d[t]=run>0?s*t/run:1}
+  let t=-1;
+  for(let k=tMin;k<=tMax;k++){if(d[k]<.15){while(k+1<=tMax&&d[k+1]<d[k])k++;t=k;break}}
+  if(t<0){let m=1;for(let k=tMin;k<=tMax;k++)if(d[k]<m){m=d[k];t=k}if(m>.35)return 0}
+  const a=d[t-1],b=d[t],c=d[t+1],den=a-2*b+c,sh=den?(a-c)/(2*den):0;
+  return sr/(t+(Math.abs(sh)<1?sh:0));
+}
+
+/* Instrument-Prototypen: Name, Bereich Hz, Anzahl Teiltöne, Schwerpunkt, ungerade/gerade, Schwankung (Cent) */
+const P=[['Sinus / Stimmgabel',20,5000,1,1,1,3],['Querflöte / Pfeifen',250,2400,3,1.4,1.2,6],['Klarinette',140,1600,7,2.6,3.5,6],['Saxophon',100,900,9,3.2,1.2,8],['Trompete / Kornett',160,1050,11,4.3,1.1,5],['Posaune / Euphonium',55,520,11,4,1.1,5],['Tuba',28,350,7,2.6,1.1,5],['Geige / Bratsche',130,2700,11,3.6,1,8],['Cello / Kontrabass',40,700,10,3.4,1,8],['Gitarre',80,1000,7,2.6,1,6],['Klavier',27,4200,6,2.1,1,5],['Gesang',80,1100,7,2.8,1,30],['Sprache',70,380,6,2.6,1,110]];
+
+function analyze(){
+  an.getFloatTimeDomainData(tbuf);
+  const x=tbuf.subarray(tbuf.length-4096);let r=0;for(let i=0;i<x.length;i++)r+=x[i]*x[i];r=Math.sqrt(r/x.length);
+  $('lvl').style.width=Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+60)/60*100))+'%';
+  const sr=ctx.sampleRate,f=r>.006?pitch(x,sr):0;
+  if(!f){f0=0;harm=[];if(hist.length)hist.length=0;return}
+  f0=f;const bin=sr/an.fftSize;harm=[];
+  for(let n=1;n<=12;n++){const fc=n*f;if(fc>sr/2-200)break;
+    let db=-200;for(let b=Math.floor(fc*.97/bin);b<=Math.ceil(fc*1.03/bin);b++)if(fbuf[b]>db)db=fbuf[b];harm.push({n,f:fc,db})}
+  const ref=Math.max(...harm.map(h=>h.db));harm.forEach(h=>h.a=10**((h.db-ref)/20));
+  const A=n=>harm[n-1]?harm[n-1].a:0;
+  const c=1200*Math.log2(f/st.a4);hist.push(c);if(hist.length>16)hist.shift();
+  const mu=hist.reduce((s,v)=>s+v,0)/hist.length,jit=Math.sqrt(hist.reduce((s,v)=>s+(v-mu)**2,0)/hist.length);
+  const sa=harm.reduce((s,h)=>s+h.a,0),now={H:harm.filter(h=>h.db>ref-30).length,c:harm.reduce((s,h)=>s+h.n*h.a,0)/sa,oe:Math.min(8,(A(3)+A(5)+A(7)+.02)/(A(2)+A(4)+A(6)+.02)),j:hist.length>4?jit:8,f};
+  if(!feat)feat=now;else for(const k in now)feat[k]+=(now[k]-feat[k])*.25;
+  show();
+}
+function show(){
+  const n=noteOf(f0),cl=Math.max(-50,Math.min(50,n.cents));
+  $('nName').innerHTML=`${n.name}<sub>${n.oct}</sub>`;$('nHz').textContent=f0.toFixed(1)+' Hz';
+  $('nTarget').textContent=`Soll ${midiHz(n.midi).toFixed(1)} Hz bei a′ = ${st.a4} Hz`;
+  $('nCents').textContent=(n.cents>0?'+':'')+n.cents.toFixed(0)+' Cent';
+  $('needle').style.left=(50+cl)+'%';$('needle').classList.toggle('ok',Math.abs(n.cents)<5);
+  const lbl=k=>k===1?'Grundton':`${k-1}. Oberton`;
+  $('hList').classList.remove('muted');
+  $('hList').innerHTML=harm.map(h=>{const m=noteOf(h.f);return `<div class="row"><span>${lbl(h.n)} <span class="muted">${h.n}×</span></span><span class="nn">${m.name}${m.oct} <span class="muted">${m.cents>0?'+':''}${m.cents.toFixed(0)}</span></span><span class="b"><i style="width:${(h.a*100).toFixed(0)}%;background:${h.n===1?'var(--brass)':'var(--hi)'}"></i></span><span class="v">${Math.round(h.f)} Hz</span></div>`}).join('');
+  const F=feat,sc=P.map(p=>{const d=((F.H-p[3])/3)**2+((F.c-p[4])/.9)**2+(Math.log(F.oe/p[5])/.5)**2+(Math.log((F.j+3)/(p[6]+3))/.6)**2;
+    return[p[0],Math.exp(-d/2)*(F.f>=p[1]&&F.f<=p[2]?1:.04)]});
+  const tot=sc.reduce((s,v)=>s+v[1],0)||1;sc.sort((a,b)=>b[1]-a[1]);
+  $('iName').textContent=sc[0][0];
+  $('iList').innerHTML=sc.slice(0,3).map(s=>`<div class="row"><span>${s[0]}</span><span class="b"><i style="width:${(s[1]/tot*100).toFixed(0)}%"></i></span><span class="v">${Math.round(s[1]/tot*100)}%</span></div>`).join('');
+}
+
+/* Spektrum zeichnen */
+const cv=$('cv'),g=cv.getContext('2d');
+const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;readColors();draw()});ro.observe(cv);
+function readColors(){for(const k of['Bar','Hi','Brass','Mute','Line'])colors[k]=getComputedStyle($('c'+k)).color}
+const mo=new MutationObserver(readColors);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',readColors);
+function draw(){
+  const d=devicePixelRatio||1,W=cv.width,H=cv.height,pl=8*d,pr=8*d,pt=22*d,pb=24*d,pw=W-pl-pr,ph=H-pt-pb,fmax=st.fmax,L=Math.log(fmax/FMIN);
+  const fx=f=>pl+Math.log(f/FMIN)/L*pw;
+  g.clearRect(0,0,W,H);g.font=`${12*d}px Inter,sans-serif`;g.textAlign='center';
+  const ticks=W<520*d?[100,1000,fmax]:[50,100,200,500,1000,2000,5000,10000].filter(t=>t<=fmax);
+  g.strokeStyle=colors.Line;g.lineWidth=d;
+  ticks.forEach(t=>{const X=fx(t);g.beginPath();g.moveTo(X,pt);g.lineTo(X,pt+ph);g.stroke();g.fillStyle=colors.Mute;g.fillText(t>=1000?t/1000+' kHz':t+' Hz',Math.min(Math.max(X,24*d),W-24*d),H-6*d)});
+  if(!an){g.fillStyle=colors.Mute;g.font=`${16*d}px Inter,sans-serif`;g.fillText('Mikrofon starten, Testton spielen oder Datei wählen',W/2,pt+ph/2);return}
+  const bin=ctx.sampleRate/an.fftSize,nb=Math.max(40,Math.floor(pw/(5*d))),bw=pw/nb,mark={};
+  harm.forEach(h=>{if(h.f<=fmax)mark[Math.floor(Math.log(h.f/FMIN)/L*nb)]=h.n});
+  for(let i=0;i<nb;i++){
+    const f1=FMIN*Math.exp(L*i/nb),f2=FMIN*Math.exp(L*(i+1)/nb);let b1=Math.floor(f1/bin),b2=Math.max(b1,Math.floor(f2/bin)),db=-200;
+    for(let b=b1;b<=b2;b++)if(fbuf[b]>db)db=fbuf[b];
+    const v=Math.max(0,Math.min(1,(db+100)/90)),h=v*ph;
+    g.fillStyle=mark[i]===1?colors.Brass:mark[i]?colors.Hi:colors.Bar;
+    g.fillRect(pl+i*bw+.5*d,pt+ph-h,Math.max(1,bw-1.5*d),h);
+  }
+  let last=-1e9;g.font=`600 ${12*d}px Inter,sans-serif`;
+  harm.forEach(h=>{if(h.f>fmax)return;const X=fx(h.f);if(X-last<16*d)return;last=X;g.fillStyle=h.n===1?colors.Brass:colors.Hi;g.fillText(h.n===1?'G':h.n+'×',X,15*d)});
+}
+function loop(){requestAnimationFrame(loop);if(!an||frozen)return;an.getFloatFrequencyData(fbuf);if(frame++%2===0)analyze();draw()}
+loop();
+}
+</script>
+</body>
+</html>
