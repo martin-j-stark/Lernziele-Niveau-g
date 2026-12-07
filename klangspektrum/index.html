@@ -70,7 +70,9 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
 </div>
 
 <style>
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.grid{margin-bottom:12px}
+.tun{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}
+.tun .mw{padding-top:4px}
 .note{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .big{font-size:clamp(60px,10vw,96px);font-weight:600;color:var(--brass);min-width:2.2ch;font-variant-numeric:tabular-nums}
 .big sub{font-size:.36em;color:var(--ink);font-weight:500;vertical-align:baseline}
@@ -87,11 +89,15 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
 .row .b{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
 .row .b i{display:block;height:100%;background:var(--brass);border-radius:99px}
 .row .v{text-align:right;white-space:nowrap;color:var(--mute)}
-@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+.inst{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 28px;align-items:center}
+.inst .name{margin:6px 0 6px}
+.inst .row{grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3.2em}
+@media(max-width:700px){.tun,.inst{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="grid">
   <div class="card">
     <div class="lbl">Erkannter Ton</div>
+    <div class="tun">
     <div class="note">
       <div class="big" id="nName">–</div>
       <div>
@@ -99,15 +105,12 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
         <div class="muted" id="nTarget">Spiel einen Ton oder sprich</div>
       </div>
     </div>
+    <div class="mw">
     <div class="meter" aria-label="Abweichung in Cent"><div class="needle" id="needle"></div></div>
     <div class="scale"><span>−50 Cent</span><span id="nCents">0</span><span>+50 Cent</span></div>
     <div class="lvl" title="Eingangspegel"><i id="lvl"></i></div>
-  </div>
-  <div class="card inst">
-    <div class="lbl">Vermutete Klangquelle</div>
-    <div class="name" id="iName">–</div>
-    <div id="iList"></div>
-    <div class="muted" style="margin-top:10px">Grobe Schätzung aus Tonhöhe, Obertonmuster und Tonhöhenschwankung.</div>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -123,6 +126,14 @@ select,input[type=number]{min-height:36px;padding:0 8px;border-radius:8px;border
   <div class="lbl">Frequenzspektrum</div>
   <div class="fig"><canvas id="cv"></canvas></div>
   <div class="leg"><span><b style="background:var(--brass)"></b>Grundton</span><span><b style="background:var(--hi)"></b>Obertöne</span><span><b style="background:var(--bar)"></b>übrige Frequenzen</span><span>x: Frequenz (logarithmisch) · y: Lautstärke</span></div>
+</div>
+<div class="card inst">
+  <div class="ihead">
+    <div class="lbl">Vermutete Klangquelle</div>
+    <div class="name" id="iName">–</div>
+    <div class="muted">Grobe Schätzung aus Tonhöhe, Obertonmuster und Tonhöhenschwankung.</div>
+  </div>
+  <div id="iList"></div>
 </div>
 
 <style>
