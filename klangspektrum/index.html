@@ -55,22 +55,53 @@ option{color:#111;background:#fff}
 .msg.show{display:block}
 .msg p{margin:.3em 0}
 .ctl button,.chip{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:560px){.inst .name{font-size:28px}.brand small{display:none}
-.ctl{margin-left:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.ctl .chip{text-align:center;padding:10px;font-size:13px}
-.ctl button{width:100%;padding:0 12px;font-size:15px}
-.ctl .primary{grid-column:1/-1;min-height:48px;font-size:17px}}
+@media(max-width:560px){.inst .name{font-size:28px}.brand small,.ctl .chip,.lg{display:none}
+.top-in{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}.brand{font-size:19px}
+.ctl{gap:6px;flex-wrap:nowrap}.ctl button{padding:0 12px;font-size:14px;min-height:38px}}
+[hidden]{display:none!important}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.wrap{width:100%;flex:1;display:flex;flex-direction:column;padding-right:calc(74px + env(safe-area-inset-right,0px))!important}
+.tools,.two{display:contents!important}
+.wrap>.card,.tools>.card,.two>.card,.wrap>details{margin-top:12px}
+.wrap>.grid{margin:0 0 0}
+body[data-page=stimmen] .spec{flex:1;display:flex;flex-direction:column;min-height:220px;margin-top:12px}
+body[data-page=stimmen] .spec .fig{flex:1;height:auto;min-height:170px}
+body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.rail{position:fixed;z-index:25;right:max(8px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:rgba(28,4,72,.5);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rail a{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.78);transition:background .2s,color .2s}
+.rail a:hover{background:rgba(255,255,255,.12);color:#fff}
+.rail a.on{background:#fff;color:var(--pill-ink)}
+.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail a.run::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7CF2A6;box-shadow:0 0 8px #7CF2A6}
+@media(max-width:560px){.rail{right:max(6px,env(safe-area-inset-right,0px));padding:4px}.rail a{width:42px;height:42px}.wrap{padding-right:calc(62px + env(safe-area-inset-right,0px))!important;padding-left:10px!important}}
+@media(max-width:700px){
+ .card{padding:14px;border-radius:26px}
+ .tuner .big{font-size:52px}.tuner .hz{font-size:22px}.tuner .note{gap:12px;margin-top:2px}.tun{gap:2px}
+ .tuner .meter{height:28px;margin-top:8px}.tuner .lvl{margin-top:6px}
+ .tuner .pvw{margin-top:6px}.tuner .pvw canvas{height:54px}.tuner .pvs{font-size:11px}
+ .shead .lbl{text-align:left;padding-left:6px!important}.vt button{min-width:40px;min-height:32px}
+ body[data-page=stimmen] #legAx{display:none}body[data-page=stimmen] .leg{gap:10px;font-size:11px;padding-top:4px}
+}
 </style>
 <header class="top"><div class="top-in">
   <div class="brand">Klangspektrum<small>Grundton · Obertöne · Stimmgerät</small></div>
   <div class="ctl">
     <span class="chip" id="srcChip"><b></b>Keine Quelle</span>
     <button id="bFreeze" aria-pressed="false">Einfrieren</button>
-    <button class="primary" id="bMic">🎤 Mikrofon starten</button>
+    <button class="primary" id="bMic">🎤 <span class="lg">Mikrofon </span>starten</button>
   </div>
 </div></header>
+<nav class="rail" aria-label="Bereiche">
+  <a href="#stimmen" data-p="stimmen" title="Stimmgerät" aria-label="Stimmgerät"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-6.5"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></a>
+  <a href="#analyse" data-p="analyse" title="Klangquelle und Teiltöne" aria-label="Klangquelle und Teiltöne"><svg viewBox="0 0 24 24"><path d="M5 20v-7M10 20V5M15 20v-10M20 20v-4"/></svg></a>
+  <a href="#referenz" data-p="referenz" title="Referenzton" aria-label="Referenzton"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
+  <a href="#metronom" data-p="metronom" title="Metronom" aria-label="Metronom"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.5 18h-15z"/><path d="M12 16l5-9"/><path d="M6.5 15h11"/></svg></a>
+  <a href="#ueben" data-p="ueben" title="Üben mit Auswertung" aria-label="Üben mit Auswertung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></a>
+  <a href="#aufnahmen" data-p="aufnahmen" title="Aufnahmen" aria-label="Aufnahmen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></a>
+  <a href="#einstellungen" data-p="einstellungen" title="Einstellungen und Hilfe" aria-label="Einstellungen und Hilfe"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></a>
+</nav>
 <div class="wrap">
-<div class="card msg" id="msg">
+<div class="card msg v" data-view="stimmen" id="msg">
   <p><b>Das Mikrofon ist hier gesperrt.</b> Im Claude-Fenster lässt der Browser keinen Mikrofonzugriff zu.</p>
   <p class="muted">Öffne die HTML-Datei direkt in Chrome, Edge oder Safari (über https oder lokal am Computer), dann funktioniert die Live-Messung. Bis dahin kannst du unten einen Testton abspielen oder eine Audiodatei analysieren.</p>
 </div>
@@ -112,7 +143,7 @@ option{color:#111;background:#fff}
 .inst .row{grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3.2em}
 @media(max-width:700px){.tun,.inst{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="grid">
+<div class="grid v" data-view="stimmen">
   <div class="card tuner" id="tuner">
     <div class="lbl">Erkannter Ton</div>
     <div class="tun">
@@ -147,7 +178,7 @@ option{color:#111;background:#fff}
 .leg{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:12px;color:var(--mute);padding:6px 4px 4px}
 .leg b{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 </style>
-<div class="card spec">
+<div class="card spec v" data-view="stimmen">
   <div class="shead"><div class="lbl" id="specLbl">Frequenzspektrum</div>
     <div class="vt" role="group" aria-label="Ansicht wählen">
       <button data-v="bars" aria-label="Balken-Ansicht" title="Balken"><svg viewBox="0 0 18 18" fill="currentColor"><rect x="2" y="9" width="3" height="7" rx="1"/><rect x="7.5" y="3" width="3" height="13" rx="1"/><rect x="13" y="6" width="3" height="10" rx="1"/></svg></button>
@@ -156,7 +187,7 @@ option{color:#111;background:#fff}
   <div class="fig"><canvas id="cv"></canvas></div>
   <div class="leg"><span><b style="background:var(--brass)"></b>Grundton</span><span><b style="background:var(--hi)"></b>Obertöne</span><span><b style="background:var(--bar)"></b>übrige Frequenzen</span><span id="legAx">x: Frequenz (logarithmisch) · y: Lautstärke</span></div>
 </div>
-<div class="card inst">
+<div class="card inst v" data-view="analyse">
   <div class="ihead">
     <div class="lbl">Vermutete Klangquelle</div>
     <div class="name" id="iName">–</div>
@@ -197,7 +228,7 @@ option{color:#111;background:#fff}
 @media(max-width:800px){.tools{grid-template-columns:minmax(0,1fr)}.exnow{grid-template-columns:minmax(0,1fr);text-align:center}}
 </style>
 <div class="tools">
-  <div class="card">
+  <div class="card v" data-view="referenz">
     <h2>Referenzton</h2>
     <div class="wheel" id="wheel"><div class="whc"><span class="muted">Oktave</span><b id="refOct">4</b><div class="oct"><button id="octM" aria-label="Oktave tiefer">−</button><button id="octP" aria-label="Oktave höher">+</button></div></div></div>
     <div class="rowc"><select id="refSnd" aria-label="Klang"><option value="orgel">Orgel</option><option value="sinus">Sinus</option><option value="blech">Blech</option><option value="str">Streicher</option></select><label class="sw"><input type="checkbox" id="refFifth">Quinte dazu</label><button id="refStop">■ Stopp</button></div>
@@ -205,7 +236,7 @@ option{color:#111;background:#fff}
     <div class="rowc"><label class="sw"><input type="checkbox" id="sb">Sound Back: spielt nach deinem Ton den richtigen</label></div>
     <p class="muted" style="text-align:center;margin:0">Note antippen = Dauerton (Bordun), nochmals = aus. Notennamen wie bei «Instrument» eingestellt.</p>
   </div>
-  <div class="card">
+  <div class="card v" data-view="metronom">
     <h2>Metronom</h2>
     <div class="bpm"><span id="bpmV">80</span><small> BPM</small></div>
     <div class="field"><input type="range" id="bpmR" min="30" max="252" step="1" aria-label="Tempo"></div>
@@ -216,7 +247,7 @@ option{color:#111;background:#fff}
     <div class="rowc"><button class="primary" id="metGo">▶ Metronom starten</button></div>
   </div>
 </div>
-<div class="card ex">
+<div class="card ex v" data-view="ueben">
   <h2>Üben mit Auswertung</h2>
   <div class="rowc">
     <select id="exType" aria-label="Übung"><option value="dur">Dur-Tonleiter</option><option value="molln">Moll natürlich</option><option value="mollh">Moll harmonisch</option><option value="mollm">Moll melodisch</option><option value="terz">Terzen (Dur)</option><option value="dreik">Dreiklang Dur</option><option value="dreikm">Dreiklang Moll</option><option value="chrom">Chromatisch</option></select>
@@ -230,7 +261,7 @@ option{color:#111;background:#fff}
   <div class="chips" id="exChips"></div>
   <div class="score" id="exScore"></div>
 </div>
-<div class="card rec">
+<div class="card rec v" data-view="aufnahmen">
   <h2>Aufnahmen</h2>
   <div class="rowc"><button class="primary" id="recGo">● Aufnehmen</button><span id="recT" class="muted">0:00</span></div>
   <div id="recList"><p class="muted" style="text-align:center;margin:0">Noch keine Aufnahmen. Sie bleiben gespeichert, bis du die Seite schliesst.</p></div>
@@ -252,11 +283,11 @@ input[type=number]{width:6.5em;text-align:right}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="two">
-  <div class="card ht">
+  <div class="card ht v" data-view="analyse">
     <h2>Teiltöne</h2>
     <div id="hList" class="muted">Noch kein Ton erkannt.</div>
   </div>
-  <div class="card">
+  <div class="card v" data-view="einstellungen">
     <h2>Einstellungen</h2>
     <div class="field"><label for="a4">Kammerton a′ (A4)</label><input type="number" id="a4" min="400" max="480" step="0.5"><span>Hz</span></div>
     <div class="field"><input type="range" id="a4r" min="415" max="466" step="0.5" aria-label="Kammerton"></div>
@@ -278,7 +309,7 @@ details{margin-top:12px}
 summary{cursor:pointer;font-family:var(--f-head);font-weight:700;font-size:17px;justify-content:center;min-height:36px;display:flex;align-items:center}
 details p{max-width:75ch;margin:.5em 0;font-size:13.5px}
 </style>
-<details class="card">
+<details class="card v" data-view="einstellungen">
   <summary>Was zeigt die App?</summary>
   <p>Ein Ton besteht aus einem <b>Grundton</b> (tiefste Frequenz, bestimmt die Tonhöhe) und <b>Obertönen</b> bei ganzzahligen Vielfachen davon: 2×, 3×, 4× … Ihr Lautstärke-Muster bestimmt die Klangfarbe. Eine Klarinette hat zum Beispiel kaum gerade Obertöne (2×, 4×), eine Trompete viele starke hohe Obertöne, eine Stimmgabel fast nur den Grundton.</p>
   <p>Der 1. Oberton (2×) liegt eine Oktave höher, der 2. Oberton (3×) eine Oktave plus Quinte, der 3. Oberton (4×) zwei Oktaven. Bei ca. 5× erscheint die grosse Terz – daraus entsteht der Dur-Akkord in der Naturtonreihe.</p>
@@ -330,7 +361,7 @@ function stopAll(){
   if(micSrc){try{micSrc.disconnect()}catch(e){}micSrc=null}
   if(oscs){oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=null;$('bTone').textContent='▶ Testton'}
   if(fileSrc){try{fileSrc.onended=null;fileSrc.stop()}catch(e){}fileSrc=null}
-  $('bMic').textContent='🎤 Mikrofon starten';
+  $('bMic').innerHTML='🎤 <span class="lg">Mikrofon </span>starten';$('bMic').classList.remove('live');
 }
 function setSrc(t,on){const c=$('srcChip');c.innerHTML='<b></b>';c.append(t);$('srcChip').classList.toggle('on',!!on)}
 
@@ -340,7 +371,7 @@ async function startMic(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     micSrc=ctx.createMediaStreamSource(stream);micSrc.connect(an);
-    $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').textContent='■ Mikrofon stoppen';return true;
+    $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').innerHTML='■ <span class="lg">Mikrofon </span>stoppen';$('bMic').classList.add('live');return true;
   }catch(e){$('msg').classList.add('show');setSrc('Mikrofon gesperrt');return false}
 }
 $('bFreeze').onclick=()=>{frozen=!frozen;$('bFreeze').setAttribute('aria-pressed',frozen);$('bFreeze').textContent=frozen?'Weiter':'Einfrieren'};
@@ -636,6 +667,16 @@ function drawRing(){
   else{g.font=`600 ${13*d}px -apple-system,system-ui,sans-serif`;g.fillText(an?'Spiel einen Ton':'Start drücken',cx,cy)}
   g.shadowBlur=0;g.textBaseline='alphabetic';
 }
+/* Seiten */
+const PAGES=['stimmen','analyse','referenz','metronom','ueben','aufnahmen','einstellungen'];
+function setPage(){let v=location.hash.slice(1);if(!PAGES.includes(v))v='stimmen';
+  document.querySelectorAll('.v').forEach(e=>e.hidden=e.dataset.view!==v);
+  document.querySelectorAll('.rail a').forEach(a=>{a.classList.toggle('on',a.dataset.p===v);if(a.dataset.p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.body.dataset.page=v;scrollTo(0,0)}
+addEventListener('hashchange',setPage);setPage();
+function markRun(){const m=document.querySelector('.rail a[data-p=metronom]'),r=document.querySelector('.rail a[data-p=referenz]'),a=document.querySelector('.rail a[data-p=aufnahmen]');
+  if(m)m.classList.toggle('run',met.on);if(r)r.classList.toggle('run',!!drone);if(a)a.classList.toggle('run',!!rec)}
+setInterval(markRun,400);
 function setView(v){st.view=v;save();[...document.querySelectorAll('.vt button')].forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)});
   $('specLbl').textContent=v==='ring'?'Klangbild':'Frequenzspektrum';
   $('legAx').textContent=v==='ring'?'Grösse: Tonqualität · Zacken: Frequenzen (oben tief, unten hoch)':'x: Frequenz (logarithmisch) · y: Lautstärke';draw()}
