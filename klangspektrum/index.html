@@ -69,6 +69,7 @@ option{color:#111;background:#fff}
 .acf{display:flex;flex-direction:column;gap:8px;max-width:380px;margin:8px auto}
 .acf input{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px;color:#fff}
 .acf input::placeholder,.ptin input::placeholder{color:rgba(255,255,255,.55)}
+.danger{color:#FFC2CA!important}
 .lnk{color:#fff;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 16px}
 .toast{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,255,255,.95);color:var(--pill-ink);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .toast a{color:#3B2BD6;margin-left:8px}
@@ -364,6 +365,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   <div class="clock" id="ptClock">0:00:00</div>
   <div class="ptin"><select id="ptCat" aria-label="Was übst du?"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="ptNote" placeholder="Notiz, z. B. Takt 12–20 langsam" maxlength="140"></div>
   <div class="rowc"><button class="primary" id="ptGo">▶ Start</button><button id="ptSave">✓ Speichern</button><button id="ptReset">Verwerfen</button></div>
+  <div class="rowc" style="margin-top:0"><button id="ptManual">✎ Session manuell eintragen</button></div>
   <div class="rowc"><label class="sw"><input type="checkbox" id="ptAuto">Automatisch erfassen, wenn du spielst oder das Metronom läuft</label></div>
   <p class="muted center" id="ptAutoSt" style="margin:0"></p>
 </div>
@@ -381,8 +383,34 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 <div class="card pt v" data-view="tagebuch">
   <h2 id="dayT">Heute</h2>
   <ul class="dlist" id="dayL"></ul>
-  <div class="ptin" style="margin-top:10px"><input type="number" id="addMin" min="1" max="600" placeholder="Min" aria-label="Minuten"><select id="addCat" aria-label="Kategorie"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="addNote" placeholder="Notiz" maxlength="140"><button id="addGo">+ Nachtragen</button></div>
   <p class="muted center" style="margin:10px 0 0"><span id="ptStore">Gespeichert in diesem Browser. Mit einem Konto (Einstellungen) gleicht sich das Tagebuch zwischen deinen Geräten ab.</span></p>
+</div>
+
+<style>
+.pfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
+.pfg label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
+.pfg .wide{grid-column:1/-1}
+.pfg input,.pfg select{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px;color:#fff;width:100%}
+.pfg input::-webkit-calendar-picker-indicator{filter:invert(1)}
+.qd{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin-top:-2px}
+.pfg input[type=number]{width:100%;text-align:left}
+.qd button{min-height:34px;padding:0 12px;font-size:13px}
+.ptf.edit{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:560px){.pfg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfg .dur{grid-column:1/-1}}
+.pfg .dur{grid-column:1/-1}
+</style>
+<div class="card pt ptf v" data-view="tagebuch" id="ptForm">
+  <h2 id="pfT">Session eintragen</h2>
+  <div class="pfg">
+    <label>Datum<input type="date" id="pfDate"></label>
+    <label>Beginn<input type="time" id="pfTime" step="300"></label>
+    <label class="dur">Dauer in Minuten<input type="number" id="pfMin" min="1" max="600" inputmode="numeric" placeholder="z. B. 30"></label>
+    <div class="qd wide" aria-label="Dauer schnell wählen"><button data-m="10">10 Min</button><button data-m="15">15 Min</button><button data-m="20">20 Min</button><button data-m="30">30 Min</button><button data-m="45">45 Min</button><button data-m="60">1 h</button><button data-m="90">1,5 h</button></div>
+    <label class="wide">Was hast du geübt?<select id="pfCat"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select></label>
+    <label class="wide">Notiz<input type="text" id="pfNote" maxlength="140" placeholder="z. B. Etüde Nr. 4, Takt 1–16"></label>
+  </div>
+  <div class="rowc"><button class="primary" id="pfSave">+ Eintragen</button><button id="pfCancel" hidden>Abbrechen</button><button id="pfDel" class="danger" hidden>Löschen</button></div>
+  <p class="muted center" id="pfMsg" role="status" style="margin:0"></p>
 </div>
 
 <div class="card rec v" data-view="aufnahmen">
@@ -961,11 +989,34 @@ function renderCal(m){const y=calM.getFullYear(),mo=calM.getMonth(),first=new Da
   $('cal').innerHTML=h}
 function renderDay(m){const today=dk(Date.now()),d=new Date(selDay+'T12:00');$('dayT').textContent=(selDay===today?'Heute':d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'}))+' · '+fmtMin((m||daySecs())[selDay]||0);
   const L=PT.d.s.filter(x=>!x.del&&dk(x.start)===selDay).sort((a,b)=>a.start-b.start);
-  $('dayL').innerHTML=L.length?L.map(x=>`<li><span>${new Date(x.start).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} · <b>${fmtMin(x.dur)}</b> · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><button data-id="${x.id}" aria-label="Eintrag löschen">×</button></li>`).join(''):'<li><span class="muted">Noch keine Einträge an diesem Tag.</span></li>'}
-$('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=b.dataset.k;const m=daySecs();renderCal(m);renderDay(m)};
+  $('dayL').innerHTML=L.length?L.map(x=>`<li><span>${new Date(x.start).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} · <b>${fmtMin(x.dur)}</b> · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><span style="display:flex;gap:6px;flex:none"><button data-edit="${x.id}" aria-label="Eintrag bearbeiten">✎</button><button data-id="${x.id}" aria-label="Eintrag löschen">×</button></span></li>`).join(''):'<li><span class="muted">Noch keine Einträge an diesem Tag.</span></li>'}
+$('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=b.dataset.k;if(!pfId){$('pfDate').value=selDay}const m=daySecs();renderCal(m);renderDay(m)};
 $('calP').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal(daySecs())};$('calN').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal(daySecs())};
-$('dayL').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;PT.load();const x=PT.d.s.find(y=>y.id===b.dataset.id);if(x){x.del=true;x.u=Date.now();ptDirty(x.id)}PT.save();ptRender(true);schedSync()};
-$('addGo').onclick=()=>{const mi=+$('addMin').value;if(!(mi>0)){$('addMin').focus();return}const t=selDay===dk(Date.now())?Date.now()-mi*60000:new Date(selDay+'T18:00').getTime();addSession(t,mi*60,$('addCat').value,$('addNote').value.trim(),false);$('addMin').value='';$('addNote').value=''};
+$('dayL').onclick=e=>{const be=e.target.closest('button[data-edit]');if(be){pfEdit(be.dataset.edit);return}const b=e.target.closest('button[data-id]');if(!b)return;PT.load();const x=PT.d.s.find(y=>y.id===b.dataset.id);if(x){x.del=true;x.u=Date.now();ptDirty(x.id)}PT.save();ptRender(true);schedSync()};
+
+/* Session manuell eintragen / bearbeiten */
+let pfId=null;
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function pfReset(){pfId=null;$('pfT').textContent='Session eintragen';$('pfSave').textContent='+ Eintragen';$('pfCancel').hidden=true;$('pfDel').hidden=true;$('ptForm').classList.remove('edit');
+  $('pfDate').value=selDay;const now=new Date();now.setMinutes(Math.floor(now.getMinutes()/5)*5);$('pfTime').value=selDay===dk(Date.now())?hm(now.getTime()-30*60000):'18:00';$('pfMin').value='';$('pfNote').value='';$('pfDate').max=dk(Date.now())}
+function pfEdit(id){PT.load();const x=PT.d.s.find(y=>y.id===id&&!y.del);if(!x)return;pfId=id;$('pfT').textContent='Session bearbeiten';$('pfSave').textContent='✓ Änderung speichern';$('pfCancel').hidden=false;$('pfDel').hidden=false;$('ptForm').classList.add('edit');
+  $('pfDate').value=dk(x.start);$('pfTime').value=hm(x.start);$('pfMin').value=Math.max(1,Math.round(x.dur/60));$('pfCat').value=[...$('pfCat').options].some(o=>o.value===x.cat)?x.cat:'Sonstiges';$('pfNote').value=x.note||'';$('pfMsg').textContent='';
+  $('ptForm').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})}
+$('ptForm').querySelector('.qd').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)$('pfMin').value=b.dataset.m};
+$('ptManual').onclick=()=>{if(!pfId)pfReset();$('ptForm').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});setTimeout(()=>$('pfMin').focus(),350)};
+$('pfCancel').onclick=()=>{pfReset();$('pfMsg').textContent=''};
+$('pfDel').onclick=()=>{if(!pfId)return;PT.load();const x=PT.d.s.find(y=>y.id===pfId);if(x){x.del=true;x.u=Date.now();ptDirty(x.id)}PT.save();schedSync();pfReset();ptRender(true);$('pfMsg').textContent='Eintrag gelöscht.'};
+$('pfSave').onclick=()=>{const d=$('pfDate').value,t=$('pfTime').value||'12:00',mi=Math.round(+$('pfMin').value);
+  if(!d){$('pfMsg').textContent='Bitte ein Datum wählen.';$('pfDate').focus();return}
+  if(!(mi>0&&mi<=600)){$('pfMsg').textContent='Bitte eine Dauer zwischen 1 und 600 Minuten eingeben.';$('pfMin').focus();return}
+  const start=new Date(d+'T'+t).getTime();if(!isFinite(start)){$('pfMsg').textContent='Datum oder Zeit ist ungültig.';return}
+  if(start>Date.now()+60000){$('pfMsg').textContent='Diese Zeit liegt in der Zukunft.';return}
+  const cat=$('pfCat').value,note=$('pfNote').value.trim();
+  if(pfId){PT.load();const x=PT.d.s.find(y=>y.id===pfId);if(x){Object.assign(x,{start,dur:mi*60,cat,note,u:Date.now()});ptDirty(x.id);PT.save();schedSync()}$('pfMsg').textContent='Änderung gespeichert.'}
+  else{addSession(start,mi*60,cat,note,false);$('pfMsg').textContent=`${fmtMin(mi*60)} am ${new Date(start).toLocaleDateString('de-CH',{day:'numeric',month:'long'})} eingetragen.`}
+  selDay=d;const cm=new Date(d+'T12:00');calM=new Date(cm.getFullYear(),cm.getMonth(),1);pfReset();ptRender(true)};
+pfReset();
+
 setInterval(()=>{ptTick();if(location.hash==='#tagebuch')ptRender(false)},1000);
 ptRender(true);
 
