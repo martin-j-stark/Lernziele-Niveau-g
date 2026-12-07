@@ -211,7 +211,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 </div>
 <div class="more" aria-hidden="true">⌄ Klangquelle und Teiltöne</div>
 </div>
-<div class="card inst v" data-view="stimmen">
+<div class="card inst v half" data-view="stimmen">
   <div class="ihead">
     <div class="lbl">Vermutete Klangquelle</div>
     <div class="name" id="iName">–</div>
@@ -271,15 +271,89 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     <div class="rowc"><label class="sw"><input type="checkbox" id="sb">Sound Back: spielt nach deinem Ton den richtigen</label></div>
     <p class="muted" style="text-align:center;margin:0">Note antippen = Dauerton (Bordun), nochmals = aus. Notennamen wie bei «Instrument» eingestellt.</p>
   </div>
-  <div class="card v" data-view="metronom">
+<style>
+.mt{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center}
+.dial{position:relative;width:min(300px,78vw);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .dc{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 2px 20px rgba(0,0,0,.2)}
+.dial .dc b{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.dial .dc span{font-size:13px;color:var(--mute);margin-top:4px}
+.dial .dc em{font-style:normal;font-size:15px;font-weight:700;margin-top:2px}
+.dial.flash .dc{background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.55),rgba(255,255,255,.2))}
+.dial.flashA .dc{background:radial-gradient(circle at 50% 35%,rgba(255,180,140,.85),rgba(255,180,140,.3))}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.mrow .r{min-width:44px;padding:0;font-size:18px}
+.play{width:76px;height:76px;min-height:0;border-radius:50%;padding:0;font-size:28px;background:var(--pill);color:var(--pill-ink);border:0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.play.on{background:#fff}
+.beats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.beats button{position:relative;width:46px;height:64px;min-height:0;padding:0;border-radius:14px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3px;padding:6px;overflow:hidden}
+.beats button i{display:block;height:9px;border-radius:4px;background:rgba(255,255,255,.18)}
+.beats button i.f{background:#fff}
+.beats button[data-l="3"]{}
+.beats button.rest::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--mute)}
+.beats button.on{box-shadow:0 0 0 2px #fff,0 0 22px rgba(255,255,255,.5);background:rgba(255,255,255,.2)}
+.beats small{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute)}
+.subs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.subs button{min-width:52px;height:46px;padding:0 8px}
+.subs button svg{height:26px;width:auto;display:block}
+.subs button.sel{background:#fff;color:var(--pill-ink)}
+.ts{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px}
+.ts b{font-size:22px;font-weight:800;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.ts button{min-height:36px;min-width:36px;padding:0;border-radius:50%}
+.mopt{width:100%;max-width:560px;display:grid;gap:10px}
+.mopt details{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
+.mopt summary{font-size:15px;font-weight:700;min-height:42px;justify-content:flex-start}
+.mopt .field{margin:8px 0}.mopt .field input[type=number]{width:5em}
+.mstat{min-height:20px;text-align:center;font-size:14px;font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.presets span{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:0 4px 0 12px}
+.presets span button{min-height:34px;border:0;background:transparent;padding:0 6px}
+@media(min-width:760px){.mt{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;justify-items:stretch}.mt .ml{display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:20px}.mt .mr{display:flex;flex-direction:column;gap:16px;align-items:center}}
+</style>
+  <div class="card v metro" data-view="metronom">
     <h2>Metronom</h2>
-    <div class="bpm"><span id="bpmV">80</span><small> BPM</small></div>
-    <div class="field"><input type="range" id="bpmR" min="30" max="252" step="1" aria-label="Tempo"></div>
-    <div class="rowc"><button data-d="-5" class="bd">−5</button><button data-d="-1" class="bd">−1</button><button data-d="1" class="bd">+1</button><button data-d="5" class="bd">+5</button><button id="tap">Tap</button></div>
-    <div class="dots" id="dots"></div>
-    <div class="rowc"><select id="beats" aria-label="Taktart"><option value="1">ohne Takt</option><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="5">5/4</option><option value="6">6/8</option><option value="7">7/8</option></select><select id="sub" aria-label="Unterteilung"><option value="1">Viertel</option><option value="2">Achtel</option><option value="3">Triolen</option><option value="4">Sechzehntel</option></select><label class="sw"><input type="checkbox" id="acc">Betonung auf 1</label></div>
-    <div class="field"><label for="mVol">Lautstärke</label><input type="range" id="mVol" min="0" max="1" step="0.01"></div>
-    <div class="rowc"><button class="primary" id="metGo">▶ Metronom starten</button></div>
+    <div class="mt">
+      <div class="ml">
+        <div class="dial" id="dial" role="slider" aria-label="Tempo" aria-valuemin="20" aria-valuemax="300" tabindex="0"><svg viewBox="0 0 200 200" id="dialSvg"></svg><div class="dc"><b id="bpmV">80</b><span>BPM</span><em id="bpmName">Andante</em></div></div>
+        <div class="mrow"><button class="r bd" data-d="-5" aria-label="5 langsamer">−5</button><button class="r bd" data-d="-1" aria-label="1 langsamer">−1</button><button class="play" id="metGo" aria-label="Metronom starten">▶</button><button class="r bd" data-d="1" aria-label="1 schneller">+1</button><button class="r bd" data-d="5" aria-label="5 schneller">+5</button></div>
+        <div class="mrow"><button id="tap">Tap</button><input type="range" id="bpmR" min="20" max="300" step="1" aria-label="Tempo" style="flex:1 1 160px;max-width:260px"></div>
+        <div class="mstat" id="mStat"></div>
+      </div>
+      <div class="mr">
+        <div class="mrow"><span class="muted">Takt</span><span class="ts"><button id="tsM" aria-label="Weniger Schläge">−</button><b id="tsV">4/4</b><button id="tsP" aria-label="Mehr Schläge">+</button></span><select id="den" aria-label="Notenwert"><option value="4">Viertel</option><option value="8">Achtel</option><option value="2">Halbe</option></select></div>
+        <div class="beats" id="dots" aria-label="Betonung pro Schlag (antippen zum Ändern)"></div>
+        <p class="muted center" style="margin:-6px 0 0;font-size:12px">Schlag antippen: f → mf → p → Pause</p>
+        <div class="subs" id="subs" role="group" aria-label="Unterteilung"></div>
+        <div class="mopt">
+          <details><summary>Klang, Licht &amp; Lautstärke</summary>
+            <div class="field"><label for="msnd">Klang</label><select id="msnd"><option value="klick">Klick</option><option value="holz">Holzblock</option><option value="piep">Piep</option><option value="glocke">Glocke</option><option value="tief">Tief (Trommel)</option></select></div>
+            <div class="field"><label for="flash">Blinken</label><select id="flash"><option value="alle">bei jedem Schlag</option><option value="betont">nur betonte Schläge</option><option value="aus">aus</option></select></div>
+            <div class="field"><label for="mVol">Lautstärke</label><input type="range" id="mVol" min="0" max="1" step="0.01"></div>
+          </details>
+          <details><summary>Polyrhythmus</summary>
+            <div class="field"><label for="poly">Zweite Stimme</label><select id="poly"><option value="0">aus</option><option value="2">2 gegen Takt</option><option value="3">3 gegen Takt</option><option value="4">4 gegen Takt</option><option value="5">5 gegen Takt</option><option value="6">6 gegen Takt</option><option value="7">7 gegen Takt</option></select></div>
+            <p class="muted" style="margin:0 0 8px">Beispiel: 4/4 mit «3 gegen Takt» = drei gleichmässige Schläge (tiefer Klang) gegen vier.</p>
+          </details>
+          <details><summary>Tempo automatisch steigern</summary>
+            <label class="sw"><input type="checkbox" id="autoOn">eingeschaltet</label>
+            <div class="field">um <input type="number" id="autoStep" min="1" max="40"> BPM alle <input type="number" id="autoEvery" min="1" max="64"> Takte bis <input type="number" id="autoTarget" min="20" max="300"> BPM</div>
+          </details>
+          <details><summary>Rhythmus-Trainer (stumme Takte)</summary>
+            <label class="sw"><input type="checkbox" id="trOn">eingeschaltet</label>
+            <div class="field"><input type="number" id="trPlay" min="1" max="16"> Takte hörbar, dann <input type="number" id="trMute" min="1" max="16"> Takte stumm</div>
+            <p class="muted" style="margin:0 0 8px">Zähl in den stummen Takten innerlich weiter – bleibst du im Tempo?</p>
+          </details>
+          <details><summary>Nach Takten stoppen</summary>
+            <label class="sw"><input type="checkbox" id="stopOn">eingeschaltet</label>
+            <div class="field">stoppen nach <input type="number" id="stopBars" min="1" max="999"> Takten</div>
+          </details>
+          <details><summary>Voreinstellungen</summary>
+            <div class="presets" id="presets"></div>
+            <div class="field"><input type="text" id="preName" placeholder="Name, z. B. Marsch 112" maxlength="40" style="flex:1;min-height:40px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px;color:#fff"><button id="preSave">Speichern</button></div>
+          </details>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <div class="card ex v" data-view="ueben">
@@ -293,8 +367,9 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     <select id="exDir" aria-label="Richtung"><option value="up">aufwärts</option><option value="updown">auf und ab</option></select>
     <select id="exLen" aria-label="Notenlänge"><option value="1">1 Schlag pro Ton</option><option value="2">2 Schläge pro Ton</option><option value="4">4 Schläge pro Ton</option></select>
   </div>
+  <div class="rowc"><label class="sw">Tempo <input type="number" id="exBpm" min="30" max="240" step="1" inputmode="numeric" style="width:5em;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:#fff;font-size:16px;text-align:center"> BPM</label><label class="sw"><input type="checkbox" id="exClick">Klick mitlaufen</label></div>
   <div class="rowc"><button id="exListen">♪ Anhören</button><button class="primary" id="exGo">▶ Übung starten</button></div>
-  <div class="exnow"><div class="exbig" id="exBig">–</div><div><div id="exSt">Tempo und Taktart kommen vom Metronom. Das Mikrofon startet automatisch.</div><div class="muted" id="exSub">Tipp: Mit Kopfhörern stört das Metronom die Messung nicht.</div></div></div>
+  <div class="exnow"><div class="exbig" id="exBig">–</div><div><div id="exSt">Tempo hier oben einstellen. Das Mikrofon startet automatisch.</div><div class="muted" id="exSub">Tipp: Mit Kopfhörern stört das Metronom die Messung nicht.</div></div></div>
   <div class="sheet" id="exSheet" hidden></div>
   <div class="chips" id="exChips"></div>
   <div class="score" id="exScore"></div>
@@ -349,7 +424,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 .ptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:700px){.pt .top2{grid-template-columns:minmax(0,1fr);justify-items:center}.kpis{width:100%}.ptg{grid-template-columns:minmax(0,1fr)}.clock{font-size:44px}.ring{width:150px;height:150px}}
 </style>
-<div class="card pt v" data-view="tagebuch">
+<div class="card pt v half" data-view="tagebuch">
   <h2>Übungstagebuch</h2>
   <div class="top2">
     <div class="ring" aria-label="Fortschritt Tagesziel"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB48C"/><stop offset="1" stop-color="#C9B5FF"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringP" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b id="ptToday">0</b><span id="ptGoalT">von 30 Min<br>heute</span></div></div>
@@ -361,7 +436,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     </div>
   </div>
 </div>
-<div class="card pt v" data-view="tagebuch">
+<div class="card pt v half" data-view="tagebuch">
   <h2>Übungszeit</h2>
   <div class="clock" id="ptClock">0:00:00</div>
   <div class="ptin"><select id="ptCat" aria-label="Was übst du?"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="ptNote" placeholder="Notiz, z. B. Takt 12–20 langsam" maxlength="140"></div>
@@ -370,7 +445,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   <div class="rowc"><label class="sw"><input type="checkbox" id="ptAuto">Automatisch erfassen, wenn du spielst oder das Metronom läuft</label></div>
   <p class="muted center" id="ptAutoSt" style="margin:0"></p>
 </div>
-<div class="ptg">
+<div class="ptg v" data-view="tagebuch">
   <div class="card pt v" data-view="tagebuch">
     <h2>Letzte 7 Tage</h2>
     <div class="wk" id="ptWk"></div>
@@ -381,7 +456,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     <div class="cal" id="cal"></div>
   </div>
 </div>
-<div class="card pt v" data-view="tagebuch">
+<div class="card pt v half" data-view="tagebuch">
   <h2 id="dayT">Heute</h2>
   <ul class="dlist" id="dayL"></ul>
   <p class="muted center" style="margin:10px 0 0"><span id="ptStore">Gespeichert in diesem Browser. Mit einem Konto (Einstellungen) gleicht sich das Tagebuch zwischen deinen Geräten ab.</span></p>
@@ -400,7 +475,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 @media(max-width:560px){.pfg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pfg .dur{grid-column:1/-1}}
 .pfg .dur{grid-column:1/-1}
 </style>
-<div class="card pt ptf v" data-view="tagebuch" id="ptForm">
+<div class="card pt ptf v half" data-view="tagebuch" id="ptForm">
   <h2 id="pfT">Session eintragen</h2>
   <div class="pfg">
     <label>Datum<input type="date" id="pfDate"></label>
@@ -436,11 +511,11 @@ input[type=number]{width:6.5em;text-align:right}
 @media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="two">
-  <div class="card ht v" data-view="stimmen">
+  <div class="card ht v half" data-view="stimmen">
     <h2>Teiltöne</h2>
     <div id="hList" class="muted">Noch kein Ton erkannt.</div>
   </div>
-  <div class="card v acct" data-view="einstellungen" id="acct">
+  <div class="card v acct half" data-view="einstellungen" id="acct">
     <h2>Konto &amp; Abgleich</h2>
     <p class="muted center" id="acOff">Der Abgleich ist noch nicht eingerichtet.</p>
     <div id="acOut" hidden>
@@ -455,7 +530,7 @@ input[type=number]{width:6.5em;text-align:right}
     <div id="acPwBox" class="acf" hidden><input type="password" id="acPwNew" placeholder="Neues Passwort (mind. 8 Zeichen)" autocomplete="new-password" minlength="8"><button class="primary" id="acPwSet">Neues Passwort speichern</button></div>
     <p class="muted center" id="acSt" role="status" style="margin:6px 0 0"></p>
   </div>
-  <div class="card v" data-view="einstellungen">
+  <div class="card v half" data-view="einstellungen">
     <h2>Einstellungen</h2>
     <div class="field"><label for="a4">Kammerton a′ (A4)</label><input type="number" id="a4" min="400" max="480" step="0.5"><span>Hz</span></div>
     <div class="field"><input type="range" id="a4r" min="415" max="466" step="0.5" aria-label="Kammerton"></div>
@@ -499,7 +574,7 @@ const $=id=>document.getElementById(id);
 const DPR=()=>Math.min(2,devicePixelRatio||1);
 const ND=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 const NI=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'];
-const st={eco:matchMedia('(pointer: coarse)').matches,a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'std',mode:'inst',bpm:80,beats:4,sub:1,acc:true,mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exMode:'tl',recSave:'sitzung',pcBpm:80,pcClick:true,pcAbc:'',exKey:0,exOct:4,exDir:'updown',exLen:2};
+const st={eco:matchMedia('(pointer: coarse)').matches,a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'std',mode:'inst',bpm:80,beats:4,den:4,accs:null,sub:'1',acc:true,msnd:'klick',flash:'alle',poly:0,autoOn:false,autoStep:5,autoEvery:4,autoTarget:120,trOn:false,trPlay:2,trMute:2,stopOn:false,stopBars:16,presets:[],mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exBpm:80,exClick:true,exMode:'tl',recSave:'sitzung',pcBpm:80,pcClick:true,pcAbc:'',exKey:0,exOct:4,exDir:'updown',exLen:2};
 try{Object.assign(st,JSON.parse(localStorage.getItem('klang-set')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}if(window.__setDirty)window.__setDirty()};
 const FMIN=40;
@@ -703,27 +778,76 @@ $('refFifth').checked=st.fifth;$('refFifth').onchange=e=>{st.fifth=e.target.chec
 $('refVol').value=st.rvol;$('refVol').oninput=e=>{st.rvol=+e.target.value;save();if(drone)drone.g.gain.setTargetAtTime(st.rvol*.4,ctx.currentTime,.03)};
 $('sb').checked=st.sb;$('sb').onchange=e=>{st.sb=e.target.checked;save()};
 
-/* Metronom */
-const met={on:false,next:0,k:0,timer:null};const beatQ=[];let taps=[];
-function clickAt(t,type){const o=ctx.createOscillator(),g=ctx.createGain(),v=st.mvol*(type===2?1:type===1?.7:.35);o.frequency.value=type===2?1760:type===1?1180:900;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.06)}
-function sched(){const sub=+st.sub,step=60/st.bpm/sub;while(met.next<ctx.currentTime+.12){const k=met.k,isBeat=k%sub===0,b=Math.floor(k/sub);
-  if(isBeat){const first=b%st.beats===0&&st.beats>1;clickAt(met.next,first&&st.acc?2:1);beatQ.push({t:met.next,b:b%st.beats,i:b})}else clickAt(met.next,0);
-  met.k++;met.next+=step}}
-function metStart(){ensureCtx();metStop();met.on=true;met.k=0;met.next=ctx.currentTime+.12;sched();met.timer=setInterval(sched,25);$('metGo').textContent='■ Metronom stoppen'}
-function metStop(){if(met.timer)clearInterval(met.timer);met.timer=null;met.on=false;beatQ.length=0;$('metGo').textContent='▶ Metronom starten';[...$('dots').children].forEach(d=>d.classList.remove('on'))}
-function buildDots(){$('dots').innerHTML=Array.from({length:st.beats},(_,i)=>`<i class="${i===0&&st.beats>1?'acc':''}"></i>`).join('')}
+/* Metronom (nach dem Vorbild von Pro Metronome) */
+const met={on:false,next:0,b:0,timer:null,bar:0,startBpm:0};const beatQ=[];let taps=[];
+const SUBS=[['1','Viertel','<svg viewBox="0 0 20 30"><ellipse cx="7" cy="24" rx="5" ry="3.6" fill="currentColor" transform="rotate(-20 7 24)"/><path d="M11.3 23V3" stroke="currentColor" stroke-width="1.8"/></svg>'],
+ ['2','Achtel','<svg viewBox="0 0 34 30"><ellipse cx="7" cy="24" rx="5" ry="3.6" fill="currentColor" transform="rotate(-20 7 24)"/><ellipse cx="25" cy="24" rx="5" ry="3.6" fill="currentColor" transform="rotate(-20 25 24)"/><path d="M11.3 23V4M29.3 23V4" stroke="currentColor" stroke-width="1.8"/><path d="M11.3 4h18" stroke="currentColor" stroke-width="4"/></svg>'],
+ ['3','Triolen','<svg viewBox="0 0 48 30"><g fill="currentColor"><ellipse cx="7" cy="24" rx="5" ry="3.6" transform="rotate(-20 7 24)"/><ellipse cx="23" cy="24" rx="5" ry="3.6" transform="rotate(-20 23 24)"/><ellipse cx="39" cy="24" rx="5" ry="3.6" transform="rotate(-20 39 24)"/></g><path d="M11.3 23V8M27.3 23V8M43.3 23V8" stroke="currentColor" stroke-width="1.8"/><path d="M11.3 8h32" stroke="currentColor" stroke-width="4"/><text x="27" y="5" font-size="7" text-anchor="middle" fill="currentColor" font-weight="700">3</text></svg>'],
+ ['4','Sechzehntel','<svg viewBox="0 0 62 30"><g fill="currentColor"><ellipse cx="7" cy="24" rx="5" ry="3.6" transform="rotate(-20 7 24)"/><ellipse cx="22" cy="24" rx="5" ry="3.6" transform="rotate(-20 22 24)"/><ellipse cx="37" cy="24" rx="5" ry="3.6" transform="rotate(-20 37 24)"/><ellipse cx="52" cy="24" rx="5" ry="3.6" transform="rotate(-20 52 24)"/></g><path d="M11.3 23V4M26.3 23V4M41.3 23V4M56.3 23V4" stroke="currentColor" stroke-width="1.8"/><path d="M11.3 4h45M11.3 9h45" stroke="currentColor" stroke-width="3"/></svg>'],
+ ['sw','Swing','<svg viewBox="0 0 40 30"><g fill="currentColor"><ellipse cx="7" cy="24" rx="5" ry="3.6" transform="rotate(-20 7 24)"/><ellipse cx="29" cy="24" rx="5" ry="3.6" transform="rotate(-20 29 24)"/></g><path d="M11.3 23V6M33.3 23V6" stroke="currentColor" stroke-width="1.8"/><path d="M33.3 6c3 2 4 5 3 8" stroke="currentColor" stroke-width="1.8" fill="none"/><text x="20" y="14" font-size="9" text-anchor="middle" fill="currentColor" font-weight="700">sw</text></svg>'],
+ ['6','Sextolen','<svg viewBox="0 0 48 30"><g fill="currentColor"><ellipse cx="6" cy="24" rx="4" ry="3" transform="rotate(-20 6 24)"/><ellipse cx="14" cy="24" rx="4" ry="3" transform="rotate(-20 14 24)"/><ellipse cx="22" cy="24" rx="4" ry="3" transform="rotate(-20 22 24)"/><ellipse cx="30" cy="24" rx="4" ry="3" transform="rotate(-20 30 24)"/><ellipse cx="38" cy="24" rx="4" ry="3" transform="rotate(-20 38 24)"/><ellipse cx="46" cy="24" rx="4" ry="3" transform="rotate(-20 46 24)"/></g><path d="M9.5 9h40M9.5 13h40" stroke="currentColor" stroke-width="2.2"/><text x="28" y="6" font-size="7" text-anchor="middle" fill="currentColor" font-weight="700">6</text></svg>']];
+const SUBOFF={1:[],2:[.5],3:[1/3,2/3],4:[.25,.5,.75],sw:[2/3],6:[1/6,2/6,3/6,4/6,5/6]};
+const TNAME=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[200,'Presto'],[999,'Prestissimo']];
+const LVL={3:'f',2:'mf',1:'p',0:'Pause'};
+function accs(){let a=Array.isArray(st.accs)?st.accs.slice(0,st.beats):[];while(a.length<st.beats)a.push(a.length===0&&st.beats>1?3:2);st.accs=a;return a}
+const MSND={klick:{f:[1900,1500,1150],dec:.03,type:'square',gain:.5},holz:{f:[1250,1000,820],dec:.06,type:'triangle',gain:1},piep:{f:[1320,1050,880],dec:.09,type:'sine',gain:.9},glocke:{f:[1568,1318,1046],dec:.35,type:'sine',gain:.7,bell:1},tief:{f:[220,170,140],dec:.12,type:'sine',gain:1.2}};
+function clickAt(t,type,lvl){/* type: 'beat' mit lvl 1..3, 'sub', 'poly'; Abwärtskompatibel: 2=Betonung,1=Schlag,0=Unterteilung */
+  if(typeof type==='number'){lvl=type===2?3:type===1?2:0;type=type===0?'sub':'beat'}
+  const S=MSND[st.msnd]||MSND.klick,f=type==='sub'?S.f[2]*.92:type==='poly'?S.f[2]*.62:S.f[3-lvl]||S.f[1],v=st.mvol*S.gain*(type==='sub'?.28:type==='poly'?.55:lvl===3?1:lvl===2?.62:.35),d=type==='sub'?Math.min(.04,S.dec):S.dec;
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d+.01);g.connect(ctx.destination);
+  const o=ctx.createOscillator();o.type=S.type;o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+d+.03);
+  if(S.bell){const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.value=f*2.76;g2.gain.value=.35;o2.connect(g2);g2.connect(g);o2.start(t);o2.stop(t+d+.03)}
+  if(st.msnd==='tief'&&type!=='sub')o.frequency.exponentialRampToValueAtTime(f*.5,t+d)}
+function sched(){const A=met.ex?[3].concat(Array(Math.max(0,st.beats-1)).fill(2)):accs(),bd=60/(met.bpm||st.bpm);
+  while(met.next<ctx.currentTime+.12){const b=met.b,pos=b%st.beats,bar=Math.floor(b/st.beats),t=met.next;
+    if(pos===0&&b>0&&!met.ex){if(st.autoOn&&bar%Math.max(1,+st.autoEvery||4)===0&&st.bpm<(+st.autoTarget||st.bpm)){const nb=Math.min(+st.autoTarget,st.bpm+(+st.autoStep||5));setTimeout(()=>setBpm(nb,true),Math.max(0,(t-ctx.currentTime)*1000))}
+      if(st.stopOn&&bar>=(+st.stopBars||16)){setTimeout(()=>{if(met.on&&!(ex&&ex.state!=='idle'))metStop()},Math.max(0,(t-ctx.currentTime)*1000));met.next=1e9;return}}
+    const silent=!met.ex&&st.trOn&&(bar%((+st.trPlay||2)+(+st.trMute||2)))>=(+st.trPlay||2),lvl=A[pos];
+    if(!silent&&lvl>0&&!(met.ex&&met.mute&&b>=met.cnt)){clickAt(t,'beat',lvl);if(!met.ex)for(const o of SUBOFF[st.sub]||[])clickAt(t+o*bd,'sub')}
+    if(!silent&&!met.ex&&+st.poly&&pos===0){const bl=bd*st.beats;for(let k=0;k<+st.poly;k++)clickAt(t+k*bl/(+st.poly),'poly')}
+    beatQ.push({t,b:pos,i:b,bar,silent,lvl});met.b++;met.next+=bd}}
+function metStart(opt){ensureCtx();metStop();opt=opt||{};met.ex=!!opt.bpm;met.bpm=opt.bpm||st.bpm;met.mute=!!opt.mute;met.cnt=opt.cnt||0;met.on=true;met.b=0;met.next=ctx.currentTime+.12;sched();met.timer=setInterval(sched,25);$('metGo').textContent='■';$('metGo').classList.add('on');$('metGo').setAttribute('aria-label','Metronom stoppen');wake()}
+function metStop(){if(met.timer)clearInterval(met.timer);met.timer=null;met.on=false;beatQ.length=0;$('metGo').textContent='▶';$('metGo').classList.remove('on');$('metGo').setAttribute('aria-label','Metronom starten');[...$('dots').children].forEach(d=>d.classList.remove('on'));$('dial').classList.remove('flash','flashA');$('mStat').textContent=''}
+function buildDots(){const A=accs();$('dots').innerHTML=A.map((l,i)=>`<button data-i="${i}" data-l="${l}" class="${l?'':'rest'}" aria-label="Schlag ${i+1}: ${LVL[l]}"><small>${i+1}</small>${l?[3,2,1].map(k=>`<i class="${l>=k?'f':''}"></i>`).join(''):''}</button>`).join('');$('tsV').textContent=st.beats+'/'+(st.den||4)}
+$('dots').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const A=accs(),i=+b.dataset.i;A[i]=(A[i]+3)%4;st.accs=A;save();buildDots()};
+function buildSubs(){$('subs').innerHTML=SUBS.map(([v,n,svg])=>`<button data-v="${v}" class="${String(st.sub)===v?'sel':''}" aria-label="${n}" title="${n}">${svg}</button>`).join('')}
+$('subs').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;st.sub=b.dataset.v;save();buildSubs()};
 let dotOff=0;
-function tickQ(){const now=ctx.currentTime;while(beatQ.length&&beatQ[0].t<=now){const e=beatQ.shift();const ds=$('dots').children;[...ds].forEach((d,i)=>d.classList.toggle('on',i===e.b));dotOff=performance.now()+110;if(ex&&ex.state!=='idle')exBeat(e)}
-  if(dotOff&&performance.now()>dotOff){dotOff=0;[...$('dots').children].forEach(d=>d.classList.remove('on'))}}
-function setBpm(v){st.bpm=Math.max(30,Math.min(252,Math.round(+v||80)));$('bpmV').textContent=st.bpm;$('bpmR').value=st.bpm;save()}
+function tickQ(){const now=ctx.currentTime;while(beatQ.length&&beatQ[0].t<=now){const e=beatQ.shift();
+    [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===e.b));dotOff=performance.now()+120;
+    const fl=st.flash||'alle';if(!e.silent&&e.lvl&&(fl==='alle'||(fl==='betont'&&e.lvl===3)))$('dial').classList.add(e.lvl===3?'flashA':'flash');
+    $('mStat').textContent=e.silent?'stumm – zähl weiter …':(met.on&&!(ex&&ex.state!=='idle')?`Takt ${e.bar+1}`:'');
+    if(ex&&ex.state!=='idle')exBeat(e)}
+  if(dotOff&&performance.now()>dotOff){dotOff=0;[...$('dots').children].forEach(d=>d.classList.remove('on'));$('dial').classList.remove('flash','flashA')}}
+function tname(b){return TNAME.find(x=>b<x[0])[1]}
+function drawDial(){const N=60,cur=st.bpm;let h='';for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2,big=i%5===0,r1=big?84:88,r2=95;h+=`<line x1="${100+Math.cos(a)*r1}" y1="${100+Math.sin(a)*r1}" x2="${100+Math.cos(a)*r2}" y2="${100+Math.sin(a)*r2}" stroke="rgba(255,255,255,${big?.55:.25})" stroke-width="${big?2:1.2}" stroke-linecap="round"/>`}
+  const a=((cur%60)/60)*Math.PI*2-Math.PI/2,p=(cur-20)/280;
+  h+=`<circle cx="100" cy="100" r="76" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle cx="100" cy="100" r="76" fill="none" stroke="url(#dg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(477.5*p).toFixed(1)} 999" transform="rotate(-90 100 100)"/>`;
+  h+=`<circle cx="${100+Math.cos(a)*90}" cy="${100+Math.sin(a)*90}" r="7" fill="#fff"/>`;
+  $('dialSvg').innerHTML=`<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB48C"/><stop offset="1" stop-color="#C9B5FF"/></linearGradient></defs>`+h}
+function setBpm(v,quiet){st.bpm=Math.max(20,Math.min(300,Math.round(+v||80)));if(met.on&&!met.ex)met.bpm=st.bpm;$('bpmV').textContent=st.bpm;$('bpmR').value=st.bpm;$('bpmName').textContent=tname(st.bpm);$('dial').setAttribute('aria-valuenow',st.bpm);drawDial();if(!quiet)save();else save()}
 $('bpmR').oninput=e=>setBpm(e.target.value);
 document.querySelectorAll('.bd').forEach(b=>b.onclick=()=>setBpm(st.bpm+(+b.dataset.d)));
 $('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=2){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}};
-$('beats').value=st.beats;$('beats').onchange=e=>{st.beats=+e.target.value;save();buildDots()};
-$('sub').value=st.sub;$('sub').onchange=e=>{st.sub=+e.target.value;save()};
-$('acc').checked=st.acc;$('acc').onchange=e=>{st.acc=e.target.checked;save()};
+/* Drehrad: im Kreis ziehen, eine Umdrehung = 60 BPM */
+(()=>{const d=$('dial');let last=null,acc=0;const ang=e=>{const r=d.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  d.addEventListener('pointerdown',e=>{if(e.target.closest('.dc')&&e.pointerType!=='touch'&&false)return;last=ang(e);acc=0;d.setPointerCapture(e.pointerId);d.style.cursor='grabbing'});
+  d.addEventListener('pointermove',e=>{if(last===null)return;const a=ang(e);let da=a-last;if(da>180)da-=360;if(da<-180)da+=360;last=a;acc+=da;const st6=Math.trunc(acc/6);if(st6){acc-=st6*6;setBpm(st.bpm+st6)}});
+  const end=()=>{last=null;d.style.cursor=''};d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
+  d.addEventListener('wheel',e=>{e.preventDefault();setBpm(st.bpm+(e.deltaY<0?1:-1))},{passive:false});
+  d.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){setBpm(st.bpm+1);e.preventDefault()}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setBpm(st.bpm-1);e.preventDefault()}if(e.key===' '){$('metGo').click();e.preventDefault()}})})();
+$('tsM').onclick=()=>{st.beats=Math.max(1,st.beats-1);save();buildDots()};$('tsP').onclick=()=>{st.beats=Math.min(16,st.beats+1);save();buildDots()};
+$('den').value=String(st.den||4);$('den').onchange=e=>{st.den=+e.target.value;save();buildDots()};
+const bindV=(id,key,num)=>{const el=$(id);if(el.type==='checkbox'){el.checked=!!st[key];el.onchange=()=>{st[key]=el.checked;save()}}else{el.value=st[key];el.onchange=el.oninput=()=>{st[key]=num?+el.value:el.value;save()}}};
+[['msnd','msnd'],['flash','flash'],['poly','poly',1],['autoOn','autoOn'],['autoStep','autoStep',1],['autoEvery','autoEvery',1],['autoTarget','autoTarget',1],['trOn','trOn'],['trPlay','trPlay',1],['trMute','trMute',1],['stopOn','stopOn'],['stopBars','stopBars',1]].forEach(a=>bindV(...a));
 $('mVol').value=st.mvol;$('mVol').oninput=e=>{st.mvol=+e.target.value;save()};
+function buildPresets(){const P=Array.isArray(st.presets)?st.presets:[];$('presets').innerHTML=P.length?P.map((p,i)=>`<span><button data-load="${i}">${esc(p.name)} · ${p.bpm}</button><button data-del="${i}" aria-label="Löschen">×</button></span>`).join(''):'<span class="muted" style="background:none;padding:0">Noch keine gespeichert.</span>'}
+const PKEYS=['bpm','beats','den','accs','sub','msnd','flash','poly','autoOn','autoStep','autoEvery','autoTarget','trOn','trPlay','trMute','stopOn','stopBars'];
+$('preSave').onclick=()=>{const n=$('preName').value.trim()||(`${st.bpm} BPM ${st.beats}/${st.den||4}`);const p={name:n};PKEYS.forEach(k=>p[k]=JSON.parse(JSON.stringify(st[k]??null)));st.presets=(Array.isArray(st.presets)?st.presets:[]).concat([p]).slice(-30);$('preName').value='';save();buildPresets()};
+$('presets').onclick=e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');const P=st.presets||[];
+  if(l){const p=P[+l.dataset.load];PKEYS.forEach(k=>{if(p[k]!==null&&p[k]!==undefined)st[k]=p[k]});save();metUI();toast(`«${esc(p.name)}» geladen`);if(met.on)metStart()}
+  if(d){P.splice(+d.dataset.del,1);st.presets=P;save();buildPresets()}};
+function metUI(){setBpm(st.bpm,true);buildDots();buildSubs();buildPresets();$('den').value=String(st.den||4);[['msnd'],['flash'],['poly'],['autoOn'],['autoStep'],['autoEvery'],['autoTarget'],['trOn'],['trPlay'],['trMute'],['stopOn'],['stopBars']].forEach(([k])=>{const el=$(k);if(el.type==='checkbox')el.checked=!!st[k];else el.value=st[k]})}
 $('metGo').onclick=()=>{if(ex&&ex.state!=='idle')exStop('Übung abgebrochen.');if(met.on)metStop();else metStart()};
 
 /* Tonhöhenverlauf */
@@ -754,6 +878,8 @@ function chipsHTML(){return ex.notes.map((m,i)=>{const r=ex.res[i];let cls='',sm
   return `<span class="${cls} ${i===ex.i&&(ex.state==='run'||ex.state==='listen')?'cur':''}">${wName(m)}<small>${sm||'&nbsp;'}</small></span>`}).join('')}
 function exRender(){$('exChips').innerHTML=chipsHTML();exPaintSheet()}
 let vorT=[];
+const exBpm=()=>Math.max(30,Math.min(240,Math.round(+st.exBpm||80)));
+const exMet=()=>({bpm:exBpm(),mute:!st.exClick,cnt:st.beats>1?st.beats:4});
 /* Notenbild für Tonleiter-Übungen: richtige Vorzeichnung, Schreibweise nach Tonart, Einfärben nach der Auswertung */
 const LET='CDEFGAB',LPC=[0,2,4,5,7,9,11],ECOL={g:'#13A36F',m:'#E58A00',b:'#E0243B'};
 const KMAJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],KMIN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
@@ -784,11 +910,11 @@ function exPreview(){if(ex.state!=='idle')return;ex.notes=exSeq();ex.res=[];ex.i
 
 async function exStart(){if(!stream){const ok=await startMic();if(!ok){$('exSt').textContent='Für die Übung braucht es das Mikrofon.';return}}
   droneStop();ex={state:'count',notes:exSeq(),res:[],i:-1,samples:[],per:+st.exLen,cnt:st.beats>1?st.beats:4};$('exScore').textContent='';
-  exRender();exSheetRender(ex.notes);$('exGo').textContent='■ Abbrechen';$('exSub').textContent=`${ex.notes.length} Töne · ${st.bpm} BPM`;
-  if(st.exMode==='vor'){ex.state='listen';const d=ex.per*60/st.bpm,t0=ctx.currentTime+.15;$('exSt').textContent='Hör zu …';
+  exRender();exSheetRender(ex.notes);$('exGo').textContent='■ Abbrechen';$('exSub').textContent=`${ex.notes.length} Töne · ${exBpm()} BPM`;
+  if(st.exMode==='vor'){ex.state='listen';const d=ex.per*60/exBpm(),t0=ctx.currentTime+.15;$('exSt').textContent='Hör zu …';
     ex.notes.forEach((m,i)=>{playTone(tgtHz(m),d*.92,'orgel',.28,t0+i*d);vorT.push(setTimeout(()=>{if(ex.state!=='listen')return;ex.i=i;$('exBig').textContent=wName(m);exRender()},(.15+i*d)*1000))});
-    vorT.push(setTimeout(()=>{if(ex.state!=='listen')return;ex.i=-1;ex.state='count';exRender();$('exSt').textContent='Jetzt du! Einzählen …';metStart()},(.15+ex.notes.length*d+.4)*1000));return}
-  $('exSt').textContent='Einzählen …';metStart()}
+    vorT.push(setTimeout(()=>{if(ex.state!=='listen')return;ex.i=-1;ex.state='count';exRender();$('exSt').textContent='Jetzt du! Einzählen …';metStart(exMet())},(.15+ex.notes.length*d+.4)*1000));return}
+  $('exSt').textContent='Einzählen …';metStart(exMet())}
 function exStop(msg){vorT.forEach(clearTimeout);vorT=[];metStop();ex.state='idle';$('exGo').textContent=st.exMode==='vor'?'▶ Vorspielen und üben':'▶ Übung starten';if(msg)$('exSt').textContent=msg;$('exBig').textContent='–';if(ex.notes)exRender()}
 function exFinal(i){if(i<0||i>=ex.notes.length||ex.res[i])return;const s=ex.samples.slice().sort((a,b)=>a-b);
   if(s.length<3){ex.res[i]={c:null}}else{const md=s[Math.floor(s.length/2)];ex.res[i]={c:md,wrong:Math.abs(md)>60}}}
@@ -797,19 +923,21 @@ function exBeat(e){const k=e.i-ex.cnt;
   if(k%ex.per)return;const idx=k/ex.per;exFinal(idx-1);
   if(idx<ex.notes.length){ex.state='run';ex.i=idx;ex.t0=e.t;ex.samples=[];$('exBig').textContent=wName(ex.notes[idx]);$('exSt').textContent=`Ton ${idx+1} von ${ex.notes.length}`;exRender()}
   else exDone()}
-function exSample(f){if(!ex||ex.state!=='run'||ex.i<0)return;const el=ctx.currentTime-ex.t0,dur=ex.per*60/st.bpm;if(el>dur*.25&&el<dur*.95)ex.samples.push(1200*Math.log2(f/tgtHz(ex.notes[ex.i])))}
+function exSample(f){if(!ex||ex.state!=='run'||ex.i<0)return;const el=ctx.currentTime-ex.t0,dur=ex.per*60/exBpm();if(el>dur*.25&&el<dur*.95)ex.samples.push(1200*Math.log2(f/tgtHz(ex.notes[ex.i])))}
 function exDone(){const pts=ex.res.map(r=>!r||r.c===null||r.wrong?0:Math.max(0,100-Math.max(0,Math.abs(r.c)-5)*2.2));
   const sc=Math.round(pts.reduce((a,b)=>a+b,0)/pts.length),ok=ex.res.filter(r=>r&&r.c!==null&&!r.wrong),avg=ok.length?ok.reduce((a,r)=>a+r.c,0)/ok.length:0;
   ex.i=-1;exStop();$('exScore').textContent=`Treffsicherheit ${sc} %`;
   $('exSt').textContent=ok.length?`Ø ${avg>0?'+':''}${avg.toFixed(0)} Cent · `+(Math.abs(avg)<4?'Tendenz: sehr ausgeglichen':avg>0?'Tendenz: eher zu hoch':'Tendenz: eher zu tief'):'Es wurde kein Ton erkannt.';
   $('exSub').textContent=`${ex.res.filter(r=>r&&r.c!==null&&!r.wrong&&Math.abs(r.c)<=2*TOL()).length} von ${ex.notes.length} Tönen im grünen Bereich`}
 $('exGo').onclick=()=>{if(ex.state!=='idle')exStop('Übung abgebrochen.');else exStart()};
-$('exListen').onclick=()=>{ensureCtx();const ns=exSeq(),d=(+st.exLen)*60/st.bpm,t0=ctx.currentTime+.1;ns.forEach((m,i)=>playTone(tgtHz(m),d*.92,'orgel',.28,t0+i*d));$('exSt').textContent='Vorspielen …';setTimeout(()=>{if(ex.state==='idle')$('exSt').textContent='Jetzt du!'},ns.length*d*1000+200)};
+$('exListen').onclick=()=>{ensureCtx();const ns=exSeq(),d=(+st.exLen)*60/exBpm(),t0=ctx.currentTime+.1;ns.forEach((m,i)=>playTone(tgtHz(m),d*.92,'orgel',.28,t0+i*d));$('exSt').textContent='Vorspielen …';setTimeout(()=>{if(ex.state==='idle')$('exSt').textContent='Jetzt du!'},ns.length*d*1000+200)};
 function fillKeys(){const opts=Array.from({length:12},(_,pc)=>`<option value="${pc}">${pcN(pc)}</option>`).join('');
   $('exKey').innerHTML=opts;$('exKey').value=st.exKey;
   $('key').innerHTML=Array.from({length:12},(_,pc)=>`<option value="${pc}">Grundton ${pcN(pc+(+st.tr))}</option>`).join('');$('key').value=((st.key%12)+12)%12;$('key').hidden=st.temp==='et'}
 ['exType','exOct','exDir','exLen'].forEach(id=>{$(id).value=st[id];$(id).onchange=e=>{st[id]=e.target.value;save();exPreview()}});
 $('exKey').onchange=e=>{st.exKey=+e.target.value;save();exPreview()};
+$('exBpm').value=exBpm();$('exBpm').onchange=e=>{st.exBpm=Math.max(30,Math.min(240,Math.round(+e.target.value||80)));e.target.value=st.exBpm;save()};
+$('exClick').checked=st.exClick!==false;$('exClick').onchange=e=>{st.exClick=e.target.checked;save()};
 
 /* Aufnahmen */
 let rec=null,recT0=0,takeN=0,recName=null;
@@ -1117,7 +1245,7 @@ $('key').onchange=e=>{st.key=+e.target.value;save()};
 $('react').value=st.react;$('react').onchange=e=>{st.react=e.target.value;save()};
 $('mode').value=st.mode;$('mode').onchange=e=>{st.mode=e.target.value;save()};
 $('names').addEventListener('change',refreshNames);
-setBpm(st.bpm);buildDots();refreshNames();
+metUI();refreshNames();
 
 /* Runde Ansicht: Grösse folgt der Tonqualität, mit Feder-Animation */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1163,7 +1291,7 @@ function setPage(){let v=location.hash.slice(1);if(!PAGES.includes(v))v='stimmen
   document.querySelectorAll('.v').forEach(e=>e.hidden=e.dataset.view!==v);
   document.querySelectorAll('.rail a').forEach(a=>{a.classList.toggle('on',a.dataset.p===v);if(a.dataset.p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.body.dataset.page=v;setHH();scrollTo(0,0)}
-function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
+function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',(matchMedia('(min-width:1000px)').matches?0:t.offsetHeight)+'px')}
 addEventListener('resize',setHH);
 addEventListener('hashchange',setPage);setPage();
 addEventListener('hashchange',()=>{if(location.hash==='#ueben'&&st.exMode!=='stk')setTimeout(exPreview,0)});
@@ -1197,5 +1325,49 @@ $('eco').checked=!!st.eco;$('eco').onchange=e=>{st.eco=e.target.checked;save();p
 draw();wake();
 }
 </script>
+<style>
+/* ===== Grosse Bildschirme (iPad, Computer): eigene Anordnung ===== */
+@media(min-width:760px){
+ .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-content:start;align-items:start}
+ .wrap>*,.tools>*,.two>*{grid-column:1/-1}
+ .wrap>.half,.tools>.half,.two>.half{grid-column:auto}
+ .wrap>.ptg{grid-column:1/-1}
+ .first{min-height:auto!important}
+ body[data-page=stimmen] .spec .fig{height:clamp(200px,30vh,340px)}
+ .tuner .big{font-size:84px}
+ .acct{align-self:start}
+ .ex .exnow{max-width:none}
+ #wheel{--rr:min(150px,20vw)}
+}
+@media(min-width:1000px){
+ body{padding-left:calc(232px + env(safe-area-inset-left,0px))}
+ .top{position:fixed;left:0;top:0;bottom:0;width:calc(232px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;padding:calc(22px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px));background:rgba(20,4,60,.32);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);border-right:1px solid var(--line);box-shadow:none;overflow-y:auto}
+ .top-in{display:contents}
+ .brand{order:0;font-size:24px;padding:0 6px 14px}
+ .brand small{display:block}
+ .rail{order:1;flex-direction:column;align-items:stretch;gap:4px;padding:0;margin:0;max-width:none}
+ .rail a{flex:none;max-width:none;justify-content:flex-start;height:46px;padding:0 14px;gap:12px;font-size:15px;background:transparent}
+ .rail a:hover{background:rgba(255,255,255,.12)}
+ .rail a.on{background:#fff}
+ .rail a span{display:inline}
+ .rail a.run::after{top:auto;right:12px}
+ .ctl{order:2;margin:auto 0 0!important;flex-direction:column;align-items:stretch;gap:8px;width:auto}
+ .ctl .chip{display:block!important;text-align:center}
+ .ctl button{width:100%;min-height:44px;justify-content:center}
+ .ctl .lg,.ctl .recb #bRecT{display:inline!important}
+ .wrap{max-width:1180px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+ /* Startseite: Stimmgerät und Spektrum nebeneinander, gleiche Höhe */
+ .first{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;padding-top:0}
+ .first>.grid{display:flex}.first>.grid>.tuner{flex:1;display:flex;flex-direction:column;justify-content:center}
+ .first .tun{grid-template-columns:minmax(0,1fr)!important;justify-items:stretch}
+ .first .tuner .note{justify-content:center}
+ .first .tuner .big{font-size:108px}
+ body[data-page=stimmen] .spec{margin-top:0!important;display:flex}
+ body[data-page=stimmen] .spec .fig{flex:1!important;height:auto;min-height:300px}
+ .first .more{grid-column:1/-1}
+}
+[hidden],.first[hidden],.wrap>[hidden]{display:none!important}
+@media(min-width:760px){.inst.half{grid-template-columns:minmax(0,1fr)}.inst.half .name{font-size:30px}}
+</style>
 </body>
 </html>
