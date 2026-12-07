@@ -137,7 +137,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 .hz{font-family:var(--f-head);font-weight:700;font-size:30px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .meter{position:relative;height:34px;margin-top:14px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 30%,var(--soft)) 0,var(--soft) 30%,var(--soft) 70%,color-mix(in srgb,var(--bad) 30%,var(--soft)) 100%);border:1px solid var(--line)}
 .meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mute)}
-.needle{position:absolute;top:-5px;bottom:-5px;width:8px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);left:50%;transition:left .12s}
+.needle{position:absolute;top:-5px;bottom:-5px;width:8px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);left:50%;transition:left .2s ease-out}
 .needle.ok{background:#fff}
 .card.tuner{transition:background .35s,border-color .35s,box-shadow .35s}
 .card.tuner.near{background:linear-gradient(135deg,rgba(40,210,160,.42),rgba(20,150,150,.36));border-color:rgba(140,255,210,.35)}
@@ -462,7 +462,7 @@ input[type=number]{width:6.5em;text-align:right}
     <div class="field"><label for="names">Notennamen</label><select id="names"><option value="de">Deutsch (H, B, Fis)</option><option value="int">International (B, B♭, F♯)</option></select></div>
     <div class="field"><label for="tr">Instrument</label><select id="tr"><option value="0">C · klingend notiert</option><option value="2">B · Trompete, Kornett, Flügelhorn, Klarinette</option><option value="14">B · Tenorhorn, Bariton, Euphonium, Tenorsax (Violinschl.)</option><option value="9">Es · Altsax, Althorn</option><option value="-3">Es · Es-Kornett, Es-Klarinette</option><option value="21">Es · Baritonsax</option><option value="7">F · Horn</option><option value="3">A · A-Klarinette</option></select></div>
     <div class="field"><label for="temp">Stimmung</label><select id="temp"><option value="et">Gleichstufig</option><option value="rein">Rein</option><option value="pyth">Pythagoreisch</option></select><select id="key" aria-label="Grundton der Stimmung"></select></div>
-    <div class="field"><label for="react">Reaktion der Nadel</label><select id="react"><option value="fast">schnell</option><option value="mid">mittel</option><option value="calm">ruhig</option></select></div>
+    <div class="field"><label for="react">Reaktion der Nadel</label><select id="react"><option value="schneller">etwas schneller</option><option value="std">ruhig (Standard)</option><option value="ruhiger">noch ruhiger</option></select></div>
     <div class="field"><label class="sw"><input type="checkbox" id="eco">Stromsparmodus (weniger Bilder pro Sekunde, schlichtere runde Ansicht)</label></div>
     <div class="field"><label for="mode">Modus</label><select id="mode"><option value="inst">Instrument (grün bei ±5 Cent)</option><option value="voice">Gesang (grün bei ±10 Cent, ruhiger)</option></select></div>
     <div class="field"><label for="recSave">Aufnahmen speichern</label><select id="recSave"><option value="sitzung">nur bis die Seite geschlossen wird</option><option value="geraet">auf diesem Gerät behalten</option><option value="teilen">nach jeder Aufnahme teilen (z. B. in Dateien, iCloud)</option><option value="laden">automatisch herunterladen</option></select></div>
@@ -498,7 +498,7 @@ const $=id=>document.getElementById(id);
 const DPR=()=>Math.min(2,devicePixelRatio||1);
 const ND=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 const NI=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'];
-const st={eco:matchMedia('(pointer: coarse)').matches,a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'mid',mode:'inst',bpm:80,beats:4,sub:1,acc:true,mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exMode:'tl',recSave:'sitzung',pcBpm:80,pcClick:true,pcAbc:'',exKey:0,exOct:4,exDir:'updown',exLen:2};
+const st={eco:matchMedia('(pointer: coarse)').matches,a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'std',mode:'inst',bpm:80,beats:4,sub:1,acc:true,mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exMode:'tl',recSave:'sitzung',pcBpm:80,pcClick:true,pcAbc:'',exKey:0,exOct:4,exDir:'updown',exLen:2};
 try{Object.assign(st,JSON.parse(localStorage.getItem('klang-set')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}if(window.__setDirty)window.__setDirty()};
 const FMIN=40;
@@ -515,7 +515,8 @@ const noteOf=f=>{let r=Math.round(12*Math.log2(f/st.a4)+69),c=1200*Math.log2(f/t
   for(const q of[r-1,r+1]){const cq=1200*Math.log2(f/tgtHz(q));if(Math.abs(cq)<Math.abs(c)){r=q;c=cq}}
   const w=r+(+st.tr);return{midi:r,cents:c,name:pcN(w),oct:Math.floor(w/12)-1}};
 const TOL=()=>st.mode==='voice'?10:5;
-const ALPHA=()=>({fast:.75,mid:.35,calm:.15}[st.react]||.35)*(st.mode==='voice'?.6:1);
+const REACT={schneller:.3,std:.15,ruhiger:.07};if(!(st.react in REACT))st.react='std';
+const ALPHA=()=>(REACT[st.react]||.15)*(st.mode==='voice'?.6:1);
 let dispC=0,lastM=-1,pvh=[],sbLast=0,sbMute=0;
 const midiHz=m=>st.a4*2**((m-69)/12);
 
