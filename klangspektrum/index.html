@@ -315,10 +315,10 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 </div>
 <style>
 .pt .top2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.ring{position:relative;width:150px;height:150px}
+.ring{position:relative;width:160px;height:160px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
-.ring .rv b{font-size:30px;font-weight:800}.ring .rv span{font-size:12px;color:var(--mute)}
+.ring .rv{position:absolute;inset:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.ring .rv b{font-size:30px;font-weight:800}.ring .rv span{font-size:11.5px;line-height:1.25;color:var(--mute);margin-top:2px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kpi{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
 .kpi b{display:block;font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mute)}
@@ -346,12 +346,12 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
 .dlist li span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dlist li button{min-height:32px;min-width:32px;padding:0}
 .ptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:700px){.pt .top2{grid-template-columns:minmax(0,1fr);justify-items:center}.kpis{width:100%}.ptg{grid-template-columns:minmax(0,1fr)}.clock{font-size:44px}.ring{width:140px;height:140px}}
+@media(max-width:700px){.pt .top2{grid-template-columns:minmax(0,1fr);justify-items:center}.kpis{width:100%}.ptg{grid-template-columns:minmax(0,1fr)}.clock{font-size:44px}.ring{width:150px;height:150px}}
 </style>
 <div class="card pt v" data-view="tagebuch">
   <h2>Übungstagebuch</h2>
   <div class="top2">
-    <div class="ring" aria-label="Fortschritt Tagesziel"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB48C"/><stop offset="1" stop-color="#C9B5FF"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringP" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b id="ptToday">0</b><span id="ptGoalT">von 30 Min heute</span></div></div>
+    <div class="ring" aria-label="Fortschritt Tagesziel"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB48C"/><stop offset="1" stop-color="#C9B5FF"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringP" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b id="ptToday">0</b><span id="ptGoalT">von 30 Min<br>heute</span></div></div>
     <div class="kpis">
       <div class="kpi"><b id="ptStreak">0</b><span>Tage in Serie</span></div>
       <div class="kpi"><b id="ptBest">0</b><span>längste Serie</span></div>
@@ -973,7 +973,7 @@ addEventListener('pagehide',()=>{ptAutoEnd();tmPersist()});
 const WD=['Mo','Di','Mi','Do','Fr','Sa','So'],MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 function ptRender(full){const m=daySecs(),today=dk(Date.now()),goal=(PT.d.goal||30)*60,tS=m[today]||0;
   $('ptClock').textContent=fmtHMS(tmSecs());$('ptGo').textContent=tm.run?'❚❚ Pause':(tm.acc?'▶ Weiter':'▶ Start');
-  $('ptToday').textContent=Math.floor(tS/60);$('ptGoalT').textContent=`von ${PT.d.goal||30} Min heute`;
+  $('ptToday').textContent=Math.floor(tS/60);$('ptGoalT').innerHTML=`von ${PT.d.goal||30} Min<br>heute`;
   $('ringP').style.strokeDashoffset=314.16*(1-Math.min(1,tS/goal));$('ringP').style.opacity=tS>=30?1:0;
   $('ptAutoSt').textContent=PT.d.auto===false?'Automatische Erfassung ist aus.':tm.run?'Stoppuhr läuft – die automatische Erfassung pausiert.':au.on?`Erfasst gerade automatisch: ${fmtMin(au.acc/1000)}`:'Wartet auf Spielen oder Metronom.';
   const sk=streaks(m);$('ptStreak').innerHTML=`<svg class="flame" viewBox="0 0 24 24"><path fill="#FFB48C" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.2 3C11 8 11 5 12 2z"/></svg>${sk.cur}`;$('ptBest').textContent=sk.best;
