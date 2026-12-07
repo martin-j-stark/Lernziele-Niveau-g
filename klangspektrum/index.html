@@ -79,11 +79,11 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .tools,.two{display:contents!important}
 .wrap>.card,.tools>.card,.two>.card,.wrap>details{margin-top:12px}
 .wrap>.grid{margin:0 0 0}
-.first{display:flex;flex-direction:column;min-height:calc(100vh - var(--hh,64px) - 22px);min-height:calc(100dvh - var(--hh,64px) - 22px)}
+.first{display:flex;flex-direction:column;justify-content:center;padding-top:clamp(10px,5vh,56px);min-height:calc(100vh - var(--hh,64px) - 22px);min-height:calc(100dvh - var(--hh,64px) - 22px)}
 .first .grid{margin:0}
-.more{text-align:center;font-size:12px;color:var(--mute);margin-top:8px}
-body[data-page=stimmen] .spec{flex:1;display:flex;flex-direction:column;min-height:220px;margin-top:12px}
-body[data-page=stimmen] .spec .fig{flex:1;height:auto;min-height:170px}
+.more{text-align:center;font-size:12px;color:var(--mute);margin-top:auto;padding-top:12px}
+body[data-page=stimmen] .spec{flex:none;display:flex;flex-direction:column;margin-top:12px}
+body[data-page=stimmen] .spec .fig{flex:none;height:clamp(140px,26vh,280px);min-height:0}
 body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .rail{display:flex;justify-content:center;gap:6px;padding:0 max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto}
 .rail a{position:relative;flex:0 1 auto;min-width:0;height:40px;padding:0 14px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(255,255,255,.85);text-decoration:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.10);transition:background .2s,color .2s}
@@ -99,7 +99,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
  .tuner .meter{height:28px;margin-top:8px}.tuner .lvl{margin-top:6px}
  .tuner .pvw{margin-top:6px}.tuner .pvw canvas{height:54px}.tuner .pvs{font-size:11px}
  .shead .lbl{text-align:left;padding-left:6px!important}.vt button{min-width:40px;min-height:32px}
- body[data-page=stimmen] .spec{min-height:170px}body[data-page=stimmen] .spec .fig{min-height:120px}.tuner .lvl{display:none}.tuner .scale{margin-top:2px}.tuner .mks{margin-top:1px;height:16px}.tuner .lbl{display:none}
+ body[data-page=stimmen] .spec .fig{height:clamp(120px,22vh,200px)}.tuner .lvl{display:none}.tuner .scale{margin-top:2px}.tuner .mks{margin-top:1px;height:16px}.tuner .lbl{display:none}
  body[data-page=stimmen] #legAx{display:none}body[data-page=stimmen] .leg{gap:10px;font-size:11px;padding-top:4px}
 }
 </style>
