@@ -59,6 +59,16 @@ option{color:#111;background:#fff}
 .top-in{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}.brand{font-size:19px}
 .ctl{gap:6px;flex-wrap:nowrap}.ctl button{padding:0 12px;font-size:14px;min-height:38px}}
 [hidden]{display:none!important}
+.ctl button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.frz svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.frz[aria-pressed=true]{background:#fff;color:var(--pill-ink)}
+.recb i{width:12px;height:12px;border-radius:50%;background:#FF3B4E;box-shadow:0 0 0 2px rgba(255,255,255,.75);flex:none}
+.recb.on{background:#FF3B4E;border-color:#FF3B4E;color:#fff;font-variant-numeric:tabular-nums;animation:recblink 1s ease-in-out infinite}
+.recb.on i{background:#fff;box-shadow:none;border-radius:3px;width:11px;height:11px}
+@keyframes recblink{0%,100%{background:#FF3B4E;box-shadow:0 0 0 0 rgba(255,59,78,.6)}50%{background:#B3122A;box-shadow:0 0 0 8px rgba(255,59,78,0)}}
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,255,255,.95);color:var(--pill-ink);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast a{color:#3B2BD6;margin-left:8px}
+@media(max-width:560px){.recb:not(.on) #bRecT{display:none}.recb,.frz{padding:0 11px!important}}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .wrap{width:100%;flex:1;display:flex;flex-direction:column;padding-right:calc(74px + env(safe-area-inset-right,0px))!important}
 .tools,.two{display:contents!important}
@@ -87,7 +97,8 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   <div class="brand">Klangspektrum<small>Grundton · Obertöne · Stimmgerät</small></div>
   <div class="ctl">
     <span class="chip" id="srcChip"><b></b>Keine Quelle</span>
-    <button id="bFreeze" aria-pressed="false">Einfrieren</button>
+    <button id="bRec" class="recb" aria-pressed="false" aria-label="Aufnahme starten" title="Aufnahme"><i></i><span id="bRecT">Aufnahme</span></button>
+    <button id="bFreeze" class="frz" aria-pressed="false" aria-label="Einfrieren" title="Einfrieren"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lg" id="bFrzT">Einfrieren</span></button>
     <button class="primary" id="bMic">🎤 <span class="lg">Mikrofon </span>starten</button>
   </div>
 </div></header>
@@ -374,7 +385,7 @@ async function startMic(){
     $('msg').classList.remove('show');setSrc('Mikrofon aktiv',true);$('bMic').innerHTML='■ <span class="lg">Mikrofon </span>stoppen';$('bMic').classList.add('live');return true;
   }catch(e){$('msg').classList.add('show');setSrc('Mikrofon gesperrt');return false}
 }
-$('bFreeze').onclick=()=>{frozen=!frozen;$('bFreeze').setAttribute('aria-pressed',frozen);$('bFreeze').textContent=frozen?'Weiter':'Einfrieren'};
+$('bFreeze').onclick=()=>{frozen=!frozen;const b=$('bFreeze');b.setAttribute('aria-pressed',frozen);b.setAttribute('aria-label',frozen?'Weiter':'Einfrieren');b.title=frozen?'Weiter':'Einfrieren';$('bFrzT').textContent=frozen?'Weiter':'Einfrieren'};
 
 const TIMBRE={sinus:[1],floete:[1,.3,.1,.04],klar:[1,.04,.65,.03,.45,.02,.28,.01,.16,.01,.08],str:Array.from({length:18},(_,i)=>1/(i+1)),blech:[.45,.75,1,.95,.8,.65,.5,.38,.28,.2,.14,.1,.07,.05]};
 for(let m=36;m<=84;m++){const o=document.createElement('option');o.value=m;$('tNote').appendChild(o)}
@@ -605,12 +616,16 @@ $('exKey').onchange=e=>{st.exKey=+e.target.value;save()};
 
 /* Aufnahmen */
 let rec=null,recT0=0,takeN=0;const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-$('recGo').onclick=async()=>{if(rec){rec.stop();return}
-  if(!window.MediaRecorder){$('recT').textContent='Aufnehmen wird von diesem Browser nicht unterstützt';return}
-  if(!stream){const ok=await startMic();if(!ok){$('recT').textContent='Mikrofon nötig';return}}
+let toastT=0;function toast(html){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.innerHTML=html;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
+function recUI(){const on=!!rec,b=$('bRec');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Aufnahme stoppen':'Aufnahme starten');
+  $('recGo').textContent=on?'■ Stopp':'● Aufnehmen';if(!on)$('bRecT').textContent='Aufnahme'}
+async function recToggle(){if(rec){rec.stop();return}
+  if(!window.MediaRecorder){toast('Aufnehmen wird von diesem Browser nicht unterstützt');return}
+  if(!stream){const ok=await startMic();if(!ok){toast('Für Aufnahmen braucht es das Mikrofon');return}}
   const ch=[];const r=new MediaRecorder(stream);rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  r.onstop=()=>{const dur=(performance.now()-recT0)/1000;rec=null;$('recGo').textContent='● Aufnehmen';if(ch.length)addTake(new Blob(ch,{type:r.mimeType||'audio/mp4'}),dur)};
-  r.start();recT0=performance.now();$('recGo').textContent='■ Stopp'};
+  r.onstop=()=>{const dur=(performance.now()-recT0)/1000;rec=null;recUI();if(ch.length){addTake(new Blob(ch,{type:r.mimeType||'audio/mp4'}),dur);if(location.hash!=='#aufnahmen')toast(`Aufnahme ${takeN} gespeichert<a href="#aufnahmen">Anhören</a>`)}};
+  r.start();recT0=performance.now();recUI()}
+$('recGo').onclick=recToggle;$('bRec').onclick=recToggle;
 function addTake(blob,dur){takeN++;const url=URL.createObjectURL(blob),ext=/webm/.test(blob.type)?'webm':/ogg/.test(blob.type)?'ogg':'m4a',l=$('recList');
   if(takeN===1)l.innerHTML='';const d=document.createElement('div');d.className='take';
   d.innerHTML=`<div class="tt"><span>Aufnahme ${takeN} · ${fmtT(dur)}</span><button aria-label="Aufnahme löschen">×</button></div><audio controls preload="metadata"></audio><div class="rowc" style="justify-content:flex-start;margin:0"><button>Analysieren</button><a>Sichern</a></div>`;
@@ -682,7 +697,7 @@ function setView(v){st.view=v;save();[...document.querySelectorAll('.vt button')
   $('legAx').textContent=v==='ring'?'Grösse: Tonqualität · Zacken: Frequenzen (oben tief, unten hoch)':'x: Frequenz (logarithmisch) · y: Lautstärke';draw()}
 document.querySelector('.vt').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
 setView(st.view==='ring'?'ring':'bars');
-function loop(){requestAnimationFrame(loop);if(ctx)tickQ();drawPV();if(rec)$('recT').textContent=fmtT((performance.now()-recT0)/1000);if(frozen)return;if(an){an.getFloatFrequencyData(fbuf);if(frame++%2===0)analyze()}if(an||st.view==='ring')draw()}
+function loop(){requestAnimationFrame(loop);if(ctx)tickQ();drawPV();if(rec){const tt=fmtT((performance.now()-recT0)/1000);$('recT').textContent=tt;$('bRecT').textContent=tt}if(frozen)return;if(an){an.getFloatFrequencyData(fbuf);if(frame++%2===0)analyze()}if(an||st.view==='ring')draw()}
 loop();
 }
 </script>
