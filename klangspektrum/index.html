@@ -973,7 +973,7 @@ ptRender(true);
 /* ===== Konto & Abgleich (Supabase) =====
    SB_URL und SB_KEY (öffentlicher «anon/publishable» Schlüssel) aus dem Supabase-Projekt eintragen.
    Der Schlüssel darf öffentlich sein: Die Zeilen-Regeln (RLS) in der Datenbank sorgen dafür, dass jede Person nur ihre eigenen Daten sieht. */
-const SB_URL='',SB_KEY='';
+const SB_URL='https://knmmyiezmgbchxtwrkmj.supabase.co',SB_KEY='sb_publishable_rZMX_Y2NczCAQLJrpzhGnw_8io7nGLD';
 let sb=null,sbUser=null,syncing=false,syncT=0,setReady=false;
 const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
 function sbLib(){return window.supabase&&window.supabase.createClient?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=SB_LIB;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
