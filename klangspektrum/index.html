@@ -66,6 +66,9 @@ option{color:#111;background:#fff}
 .recb.on{background:#FF3B4E;border-color:#FF3B4E;color:#fff;font-variant-numeric:tabular-nums;animation:recblink 1s ease-in-out infinite}
 .recb.on i{background:#fff;box-shadow:none;border-radius:3px;width:11px;height:11px}
 @keyframes recblink{0%,100%{background:#FF3B4E;box-shadow:0 0 0 0 rgba(255,59,78,.6)}50%{background:#B3122A;box-shadow:0 0 0 8px rgba(255,59,78,0)}}
+.acf{display:flex;flex-direction:column;gap:8px;max-width:380px;margin:8px auto}
+.acf input{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font-size:16px;color:#fff}
+.acf input::placeholder,.ptin input::placeholder{color:rgba(255,255,255,.55)}
 .lnk{color:#fff;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:9px 16px}
 .toast{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,255,255,.95);color:var(--pill-ink);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .toast a{color:#3B2BD6;margin-left:8px}
@@ -379,7 +382,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   <h2 id="dayT">Heute</h2>
   <ul class="dlist" id="dayL"></ul>
   <div class="ptin" style="margin-top:10px"><input type="number" id="addMin" min="1" max="600" placeholder="Min" aria-label="Minuten"><select id="addCat" aria-label="Kategorie"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="addNote" placeholder="Notiz" maxlength="140"><button id="addGo">+ Nachtragen</button></div>
-  <p class="muted center" style="margin:10px 0 0">Gespeichert in diesem Browser. Achtung: Die App vom Homebildschirm hat einen eigenen Speicher, getrennt von Safari.</p>
+  <p class="muted center" style="margin:10px 0 0"><span id="ptStore">Gespeichert in diesem Browser. Mit einem Konto (Einstellungen) gleicht sich das Tagebuch zwischen deinen Geräten ab.</span></p>
 </div>
 
 <div class="card rec v" data-view="aufnahmen">
@@ -407,6 +410,21 @@ input[type=number]{width:6.5em;text-align:right}
   <div class="card ht v" data-view="stimmen">
     <h2>Teiltöne</h2>
     <div id="hList" class="muted">Noch kein Ton erkannt.</div>
+  </div>
+  <div class="card v acct" data-view="einstellungen" id="acct">
+    <h2>Konto &amp; Abgleich</h2>
+    <p class="muted center" id="acOff">Der Abgleich ist noch nicht eingerichtet.</p>
+    <div id="acOut" hidden>
+      <p class="muted center" style="margin:0 0 6px">Mit einem Konto gleicht die App dein Übungstagebuch und deine Einstellungen zwischen iPhone, iPad und Mac ab.</p>
+      <form class="acf" id="acForm" autocomplete="on"><input type="email" id="acMail" placeholder="E-Mail" autocomplete="username" required><input type="password" id="acPw" placeholder="Passwort (mind. 8 Zeichen)" autocomplete="current-password" minlength="8"></form>
+      <div class="rowc"><button class="primary" id="acLogin">Anmelden</button><button id="acSignup">Konto erstellen</button><button id="acForgot">Passwort vergessen</button></div>
+    </div>
+    <div id="acIn" hidden>
+      <p class="center" style="margin:0 0 6px">Angemeldet als <b id="acWho"></b></p>
+      <div class="rowc"><button id="acSync">↻ Jetzt abgleichen</button><button id="acLogout">Abmelden</button></div>
+    </div>
+    <div id="acPwBox" class="acf" hidden><input type="password" id="acPwNew" placeholder="Neues Passwort (mind. 8 Zeichen)" autocomplete="new-password" minlength="8"><button class="primary" id="acPwSet">Neues Passwort speichern</button></div>
+    <p class="muted center" id="acSt" role="status" style="margin:6px 0 0"></p>
   </div>
   <div class="card v" data-view="einstellungen">
     <h2>Einstellungen</h2>
@@ -454,7 +472,7 @@ const ND=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 const NI=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'];
 const st={eco:matchMedia('(pointer: coarse)').matches,a4:440,names:'de',fmax:5000,view:'bars',tr:0,temp:'et',key:0,react:'mid',mode:'inst',bpm:80,beats:4,sub:1,acc:true,mvol:.7,rvol:.35,rsnd:'orgel',fifth:false,rOct:4,sb:false,exType:'dur',exMode:'tl',recSave:'sitzung',pcBpm:80,pcClick:true,pcAbc:'',exKey:0,exOct:4,exDir:'updown',exLen:2};
 try{Object.assign(st,JSON.parse(localStorage.getItem('klang-set')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem('klang-set',JSON.stringify(st))}catch(e){}if(window.__setDirty)window.__setDirty()};
 const FMIN=40;
 let ctx=null,an=null,tbuf=null,fbuf=null,yin=null;
 let stream=null,micSrc=null,oscs=null,fileSrc=null,frozen=false,frame=0;
@@ -906,16 +924,17 @@ const fmtMin=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' h '+(m
 let lastVoice=0,tm=PT.d.tm||{run:false,acc:0,since:0,start:0},au={on:false,start:0,acc:0,last:0,idle:0},calM=new Date(),selDay=dk(Date.now());calM.setDate(1);
 const tmSecs=()=>(tm.acc+(tm.run?Date.now()-tm.since:0))/1000;
 function liveSecs(){return tmSecs()+(au.on?au.acc/1000:0)}
-function daySecs(){const m={};PT.d.s.forEach(x=>{const k=dk(x.start);m[k]=(m[k]||0)+x.dur});const t=dk(Date.now());m[t]=(m[t]||0)+liveSecs();return m}
+function daySecs(){const m={};PT.d.s.forEach(x=>{if(x.del)return;const k=dk(x.start);m[k]=(m[k]||0)+x.dur});const t=dk(Date.now());m[t]=(m[t]||0)+liveSecs();return m}
 function streaks(m){const has=k=>(m[k]||0)>=60;let cur=0,d=new Date();d.setHours(12);if(!has(dk(d)))d.setDate(d.getDate()-1);while(has(dk(d))){cur++;d.setDate(d.getDate()-1)}
   const ks=Object.keys(m).filter(has).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t});return{cur,best:Math.max(best,cur)}}
 function tmPersist(){PT.load();PT.d.tm=tm;PT.save()}
-function addSession(start,dur,cat,note,auto){PT.load();PT.d.s.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,5),start,dur:Math.round(dur),cat,note:note||'',auto:!!auto});PT.save();ptRender(true)}
+function ptDirty(id){PT.d.dirty=PT.d.dirty||[];if(!PT.d.dirty.includes(id))PT.d.dirty.push(id)}
+function addSession(start,dur,cat,note,auto){PT.load();const id='s'+Date.now()+Math.random().toString(36).slice(2,7);PT.d.s.push({id,start,dur:Math.round(dur),cat,note:note||'',auto:!!auto,u:Date.now()});ptDirty(id);PT.save();ptRender(true);schedSync()}
 $('ptGo').onclick=()=>{if(tm.run){tm.acc+=Date.now()-tm.since;tm.run=false}else{if(au.on)ptAutoEnd();if(!tm.start)tm.start=Date.now();tm.since=Date.now();tm.run=true}tmPersist();ptRender()};
 $('ptSave').onclick=()=>{const s=tmSecs();if(s<10){toast('Zu kurz zum Speichern');return}addSession(tm.start||Date.now(),s,$('ptCat').value,$('ptNote').value.trim(),false);tm={run:false,acc:0,since:0,start:0};$('ptNote').value='';tmPersist();ptRender(true);toast(`${fmtMin(s)} gespeichert`)};
 $('ptReset').onclick=()=>{tm={run:false,acc:0,since:0,start:0};tmPersist();ptRender()};
-$('ptAuto').checked=PT.d.auto!==false;$('ptAuto').onchange=e=>{PT.d.auto=e.target.checked;if(!PT.d.auto&&au.on)ptAutoEnd();PT.save();ptRender()};
-$('ptGoal').value=PT.d.goal||30;$('ptGoal').onchange=e=>{PT.d.goal=Math.max(5,Math.min(480,+e.target.value||30));PT.save();ptRender(true)};
+$('ptAuto').checked=PT.d.auto!==false;$('ptAuto').onchange=e=>{PT.d.auto=e.target.checked;if(!PT.d.auto&&au.on)ptAutoEnd();PT.save();if(window.__setDirty)window.__setDirty();ptRender()};
+$('ptGoal').value=PT.d.goal||30;$('ptGoal').onchange=e=>{PT.d.goal=Math.max(5,Math.min(480,+e.target.value||30));PT.save();if(window.__setDirty)window.__setDirty();ptRender(true)};
 function ptAutoEnd(){if(au.on&&au.acc>=30000)addSession(au.start,au.acc/1000,'Automatisch','',true);au={on:false,start:0,acc:0,last:0,idle:0}}
 function ptTick(){const now=performance.now(),active=PT.d.auto!==false&&!tm.run&&(met.on||!!drone||(!!stream&&now-lastVoice<2500));
   if(active){if(!au.on)au={on:true,start:Date.now(),acc:0,last:now,idle:0};else au.acc+=Math.min(1000,now-au.last);au.last=now;au.idle=0}
@@ -941,14 +960,73 @@ function renderCal(m){const y=calM.getFullYear(),mo=calM.getMonth(),first=new Da
     h+=`<button data-k="${k}" class="${d.getMonth()!==mo?'o':''} ${k===today?'t':''} ${k===selDay?'sel':''} ${v>=goal?'ok':''}" style="${a?`background:rgba(255,180,140,${a.toFixed(2)})`:''}" aria-label="${d.getDate()}. ${MO[d.getMonth()]}: ${Math.round(v/60)} Minuten">${d.getDate()}</button>`}
   $('cal').innerHTML=h}
 function renderDay(m){const today=dk(Date.now()),d=new Date(selDay+'T12:00');$('dayT').textContent=(selDay===today?'Heute':d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'}))+' · '+fmtMin((m||daySecs())[selDay]||0);
-  const L=PT.d.s.filter(x=>dk(x.start)===selDay).sort((a,b)=>a.start-b.start);
+  const L=PT.d.s.filter(x=>!x.del&&dk(x.start)===selDay).sort((a,b)=>a.start-b.start);
   $('dayL').innerHTML=L.length?L.map(x=>`<li><span>${new Date(x.start).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} · <b>${fmtMin(x.dur)}</b> · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><button data-id="${x.id}" aria-label="Eintrag löschen">×</button></li>`).join(''):'<li><span class="muted">Noch keine Einträge an diesem Tag.</span></li>'}
 $('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=b.dataset.k;const m=daySecs();renderCal(m);renderDay(m)};
 $('calP').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal(daySecs())};$('calN').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal(daySecs())};
-$('dayL').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;PT.load();PT.d.s=PT.d.s.filter(x=>x.id!==b.dataset.id);PT.save();ptRender(true)};
+$('dayL').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;PT.load();const x=PT.d.s.find(y=>y.id===b.dataset.id);if(x){x.del=true;x.u=Date.now();ptDirty(x.id)}PT.save();ptRender(true);schedSync()};
 $('addGo').onclick=()=>{const mi=+$('addMin').value;if(!(mi>0)){$('addMin').focus();return}const t=selDay===dk(Date.now())?Date.now()-mi*60000:new Date(selDay+'T18:00').getTime();addSession(t,mi*60,$('addCat').value,$('addNote').value.trim(),false);$('addMin').value='';$('addNote').value=''};
 setInterval(()=>{ptTick();if(location.hash==='#tagebuch')ptRender(false)},1000);
 ptRender(true);
+
+
+/* ===== Konto & Abgleich (Supabase) =====
+   SB_URL und SB_KEY (öffentlicher «anon/publishable» Schlüssel) aus dem Supabase-Projekt eintragen.
+   Der Schlüssel darf öffentlich sein: Die Zeilen-Regeln (RLS) in der Datenbank sorgen dafür, dass jede Person nur ihre eigenen Daten sieht. */
+const SB_URL='',SB_KEY='';
+let sb=null,sbUser=null,syncing=false,syncT=0,setReady=false;
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+function sbLib(){return window.supabase&&window.supabase.createClient?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=SB_LIB;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+const acSt=t=>{$('acSt').textContent=t||''};
+const deErr=e=>{const m=(e&&e.message)||String(e);return /Invalid login credentials/i.test(m)?'E-Mail oder Passwort stimmt nicht.':/Email not confirmed/i.test(m)?'Bitte zuerst den Link in der Bestätigungs-Mail öffnen.':/already registered|already exists/i.test(m)?'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.':/Password should be|at least/i.test(m)?'Das Passwort braucht mindestens 8 Zeichen.':/rate limit|too many/i.test(m)?'Zu viele Versuche – bitte in einigen Minuten nochmals.':/Failed to fetch|NetworkError|network/i.test(m)?'Keine Verbindung zum Internet.':m};
+function acctUI(){const on=!!(SB_URL&&SB_KEY);$('acOff').hidden=on;$('acOut').hidden=!on||!!sbUser;$('acIn').hidden=!sbUser;if(sbUser)$('acWho').textContent=sbUser.email||'';
+  $('ptStore').textContent=sbUser?`Mit deinem Konto (${sbUser.email}) abgeglichen.`:'Gespeichert in diesem Browser. Mit einem Konto (Einstellungen) gleicht sich das Tagebuch zwischen deinen Geräten ab.'}
+async function sbInit(){acctUI();if(!SB_URL||!SB_KEY)return;try{await sbLib()}catch(e){acSt('Anmeldedienst gerade nicht erreichbar.');return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'klang-auth'}});
+  sb.auth.onAuthStateChange((ev,session)=>{const nu=session&&session.user||null,changed=(nu&&nu.id)!==(sbUser&&sbUser.id);sbUser=nu;acctUI();
+    if(ev==='PASSWORD_RECOVERY'){location.hash='#einstellungen';$('acPwBox').hidden=false;acSt('Wähle jetzt ein neues Passwort.')}
+    if(nu&&changed)setTimeout(()=>syncNow(),60)});
+  try{const {data}=await sb.auth.getSession();sbUser=data.session&&data.session.user||null}catch(e){}
+  acctUI();if(sbUser)syncNow()}
+function collectSettings(){const c=Object.assign({},st);return{st:c,goal:PT.d.goal||30,auto:PT.d.auto!==false}}
+function applySettings(d){if(!d)return;PT.d.goal=d.goal||PT.d.goal;PT.d.auto=d.auto!==false;$('ptGoal').value=PT.d.goal;$('ptAuto').checked=PT.d.auto;
+  if(d.st&&JSON.stringify(d.st)!==JSON.stringify(st)){try{localStorage.setItem('klang-set',JSON.stringify(Object.assign({},st,d.st)))}catch(e){}
+    if(!srcOn()&&!rec&&!met.on&&!busy()){PT.save();location.reload();return true}else toast('Einstellungen vom anderen Gerät werden beim nächsten Start übernommen')}}
+async function syncNow(){if(!sb||!sbUser||syncing)return;syncing=true;acSt('Gleiche ab …');
+  try{const me=sbUser.id;PT.load();
+    if(PT.d.owner&&PT.d.owner!==me)PT.d={s:[],goal:30,auto:true,tm:null,dirty:[],owner:me,pull:0,su:0};
+    if(!PT.d.owner){PT.d.owner=me;PT.d.s.forEach(x=>{x.u=x.u||Date.now();ptDirty(x.id)});PT.d.pull=0}
+    PT.save();const since=PT.d.pull||0;let rows=[],from=0;
+    for(;;){const {data,error}=await sb.from('practice_sessions').select('id,start,dur,cat,note,auto,del,u').gt('u',since).order('u').range(from,from+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break;from+=1000}
+    /* Zusammenführen immer mit dem aktuellen Stand (während des Wartens kann sich lokal etwas geändert haben) */
+    PT.load();let maxU=since;const idx=new Map(PT.d.s.map((x,i)=>[x.id,i]));
+    for(const r of rows){const ru=+r.u;maxU=Math.max(maxU,ru);const i=idx.get(r.id),l=i==null?null:PT.d.s[i];
+      if(!l||ru>(l.u||0)){const v={id:r.id,start:+r.start,dur:r.dur,cat:r.cat||'',note:r.note||'',auto:!!r.auto,del:!!r.del,u:ru};if(i==null){idx.set(r.id,PT.d.s.length);PT.d.s.push(v)}else PT.d.s[i]=v;PT.d.dirty=(PT.d.dirty||[]).filter(d=>d!==r.id)}}
+    PT.d.pull=Math.max(PT.d.pull||0,maxU);PT.save();
+    const sent=new Map(),up=(PT.d.dirty||[]).map(id=>PT.d.s.find(x=>x.id===id)).filter(Boolean).map(x=>{sent.set(x.id,x.u);return{user_id:me,id:x.id,start:Math.round(x.start),dur:Math.round(x.dur),cat:x.cat||'',note:x.note||'',auto:!!x.auto,del:!!x.del,u:x.u||Date.now()}});
+    for(let i=0;i<up.length;i+=500){const {error}=await sb.from('practice_sessions').upsert(up.slice(i,i+500),{onConflict:'user_id,id'});if(error)throw error}
+    PT.load();PT.d.dirty=(PT.d.dirty||[]).filter(id=>{const x=PT.d.s.find(y=>y.id===id);return !(sent.has(id)&&x&&x.u===sent.get(id))});PT.save();
+    const {data:sr,error:e3}=await sb.from('user_settings').select('data,u').eq('user_id',me).maybeSingle();if(e3)throw e3;
+    PT.load();const su=PT.d.su||0,ru=sr?+sr.u:0;
+    if(sr&&ru>su){PT.d.su=ru;PT.save();if(applySettings(sr.data))return;PT.save()}
+    else if(su>ru||!sr){const u=su||Date.now();const {error:e4}=await sb.from('user_settings').upsert({user_id:me,data:collectSettings(),u},{onConflict:'user_id'});if(e4)throw e4;PT.load();if(!PT.d.su)PT.d.su=u;PT.save()}
+    ptRender(true);acSt('Abgeglichen um '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}))}
+  catch(e){acSt('Abgleich ging nicht: '+deErr(e))}finally{syncing=false;if((PT.d.dirty||[]).length&&sbUser)schedSync()}}
+function schedSync(){if(!sbUser)return;clearTimeout(syncT);syncT=setTimeout(syncNow,3000)}
+window.__setDirty=()=>{if(!setReady||!PT.d)return;PT.load();PT.d.su=Date.now();PT.save();schedSync()};
+const acCreds=()=>({email:$('acMail').value.trim(),password:$('acPw').value});
+$('acForm').onsubmit=e=>{e.preventDefault();$('acLogin').click()};
+$('acLogin').onclick=async()=>{if(!sb)return;const c=acCreds();if(!c.email||!c.password){acSt('Bitte E-Mail und Passwort eingeben.');return}acSt('Melde an …');const {error}=await sb.auth.signInWithPassword(c);if(error)acSt(deErr(error));else{$('acPw').value='';acSt('Angemeldet.')}};
+$('acSignup').onclick=async()=>{if(!sb)return;const c=acCreds();if(!c.email||c.password.length<8){acSt('Bitte E-Mail und ein Passwort mit mindestens 8 Zeichen eingeben.');return}acSt('Erstelle Konto …');
+  const {data,error}=await sb.auth.signUp({email:c.email,password:c.password,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error)acSt(deErr(error));else if(data.session)acSt('Konto erstellt und angemeldet.');else acSt('Fast fertig: Öffne den Link in der Bestätigungs-Mail und melde dich danach hier an.')};
+$('acForgot').onclick=async()=>{if(!sb)return;const em=$('acMail').value.trim();if(!em){acSt('Bitte zuerst deine E-Mail eingeben.');return}const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});acSt(error?deErr(error):'Mail zum Zurücksetzen ist unterwegs.')};
+$('acPwSet').onclick=async()=>{const pw=$('acPwNew').value;if(pw.length<8){acSt('Mindestens 8 Zeichen.');return}const {error}=await sb.auth.updateUser({password:pw});if(error)acSt(deErr(error));else{$('acPwBox').hidden=true;$('acPwNew').value='';acSt('Neues Passwort gespeichert.')}};
+$('acSync').onclick=()=>syncNow();
+$('acLogout').onclick=async()=>{await syncNow();await sb.auth.signOut();sbUser=null;PT.d={s:[],goal:30,auto:true,tm:null,dirty:[],owner:null,pull:0,su:0};PT.save();ptRender(true);acctUI();acSt('Abgemeldet. Die Daten bleiben in deinem Konto.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sbUser)syncNow();else if(document.hidden&&sbUser&&(PT.d.dirty||[]).length)syncNow()});
+setInterval(()=>{if(sbUser&&!document.hidden&&((PT.d.dirty||[]).length||Date.now()%300000<120000))syncNow()},120000);
+sbInit();setTimeout(()=>{setReady=true},1500);
 
 /* Einstellungen für neue Funktionen */
 function refreshNames(){fillKeys();buildWheel();if(ex.notes)exRender();$('mks').hidden=st.temp!=='et';document.querySelectorAll('.mk').forEach(m=>m.hidden=st.temp!=='et')}
