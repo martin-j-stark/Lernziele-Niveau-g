@@ -295,6 +295,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   </div>
   <div class="rowc"><button id="exListen">♪ Anhören</button><button class="primary" id="exGo">▶ Übung starten</button></div>
   <div class="exnow"><div class="exbig" id="exBig">–</div><div><div id="exSt">Tempo und Taktart kommen vom Metronom. Das Mikrofon startet automatisch.</div><div class="muted" id="exSub">Tipp: Mit Kopfhörern stört das Metronom die Messung nicht.</div></div></div>
+  <div class="sheet" id="exSheet" hidden></div>
   <div class="chips" id="exChips"></div>
   <div class="score" id="exScore"></div>
   </div>
@@ -751,11 +752,39 @@ function exSeq(){const t=st.exType,base=12*(+st.exOct+1)+(+st.exKey)-(+st.tr);le
   return seq.map(x=>base+x)}
 function chipsHTML(){return ex.notes.map((m,i)=>{const r=ex.res[i];let cls='',sm='';if(r){if(r.c===null){cls='b';sm='kein Ton'}else if(r.wrong){cls='b';sm='falsch'}else{const a=Math.abs(r.c);cls=a<=2*TOL()?'g':a<=25?'m':'b';sm=(r.c>0?'+':'')+r.c.toFixed(0)}}
   return `<span class="${cls} ${i===ex.i&&(ex.state==='run'||ex.state==='listen')?'cur':''}">${wName(m)}<small>${sm||'&nbsp;'}</small></span>`}).join('')}
-function exRender(){$('exChips').innerHTML=chipsHTML()}
+function exRender(){$('exChips').innerHTML=chipsHTML();exPaintSheet()}
 let vorT=[];
+/* Notenbild für Tonleiter-Übungen: richtige Vorzeichnung, Schreibweise nach Tonart, Einfärben nach der Auswertung */
+const LET='CDEFGAB',LPC=[0,2,4,5,7,9,11],ECOL={g:'#13A36F',m:'#E58A00',b:'#E0243B'};
+const KMAJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],KMIN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+function exKey(){const t=st.exType,minor=/^moll/.test(t)||t==='dreikm',pc=((+st.exKey)%12+12)%12;
+  if(t==='chrom')return{abc:'C',sig:{0:0,1:0,2:0,3:0,4:0,5:0,6:0},sp:{0:0,2:1,4:2,5:3,7:4,9:5,11:6}};
+  const kn=(minor?KMIN:KMAJ)[pc],tl=LET.indexOf(kn[0]),nat=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig={},sp={};
+  for(let d=0;d<7;d++){const li=(tl+d)%7,q=(pc+nat[d])%12;let a=((q-LPC[li])%12+12)%12;if(a>6)a-=12;sig[li]=a;sp[q]=li}
+  if(minor){sp[(pc+9)%12]=(tl+5)%7;sp[(pc+11)%12]=(tl+6)%7}
+  return{abc:kn+(minor?'m':''),sig,sp}}
+function exAbc(ws){const K=exKey(),per=+st.exLen||2,perBar=Math.max(1,4/per),peak=ws.indexOf(Math.max(...ws));
+  const avg=ws.reduce((a,b)=>a+b,0)/ws.length,bass=avg<57;let out='',bar={};
+  ws.forEach((m,i)=>{if(i&&i%perBar===0){out+='| ';bar={}}
+    const pc=((m%12)+12)%12;let li=K.sp[pc];if(li==null)li=i>peak?LPC.indexOf((pc+1)%12):LPC.indexOf((pc+11)%12);
+    let a=((pc-LPC[li])%12+12)%12;if(a>6)a-=12;const o=Math.floor((m-a)/12)-1,key=li+'_'+o,cur=key in bar?bar[key]:K.sig[li];
+    const acc=a===cur?'':({'-2':'__','-1':'_','0':'=','1':'^','2':'^^'})[a];bar[key]=a;
+    const L=o>=5?LET[li].toLowerCase()+"'".repeat(o-5):LET[li]+','.repeat(Math.max(0,4-o));out+=acc+L+(per>1?per:'')+' '});
+  return `X:1\nM:4/4\nL:1/4\nK:${K.abc}${bass?' clef=bass':''}\n${out}|]`}
+let exSheetKey='';
+async function exSheetRender(ns){const ws=ns.map(m=>m+(+st.tr)),abc=exAbc(ws);if(abc===exSheetKey){exPaintSheet();return}exSheetKey=abc;
+  try{await loadAbcLib()}catch(e){$('exSheet').hidden=true;return}
+  const el=$('exSheet');el.hidden=false;const nar=el.clientWidth<560;
+  ABCJS.renderAbc('exSheet',abc,{add_classes:true,responsive:'resize',staffwidth:nar?380:720,wrap:{minSpacing:1.4,maxSpacing:2.6,preferredMeasuresPerLine:nar?2:4},paddingleft:4,paddingright:4,paddingtop:2,paddingbottom:2});
+  exPaintSheet()}
+function exCls(i){const r=ex.res&&ex.res[i];if(!r)return'';if(r.c===null||r.wrong)return'b';const a=Math.abs(r.c);return a<=2*TOL()?'g':a<=25?'m':'b'}
+function exPaintSheet(){const els=[...document.querySelectorAll('#exSheet .abcjs-note')];if(!els.length||!ex.notes)return;
+  els.forEach((el,i)=>{const k=exCls(i),col=k?ECOL[k]:'';el.style.fill=col;el.querySelectorAll('path').forEach(p=>p.style.fill=col);el.classList.toggle('cur',i===ex.i&&(ex.state==='run'||ex.state==='listen'))})}
+function exPreview(){if(ex.state!=='idle')return;ex.notes=exSeq();ex.res=[];ex.i=-1;exRender();exSheetRender(ex.notes)}
+
 async function exStart(){if(!stream){const ok=await startMic();if(!ok){$('exSt').textContent='Für die Übung braucht es das Mikrofon.';return}}
   droneStop();ex={state:'count',notes:exSeq(),res:[],i:-1,samples:[],per:+st.exLen,cnt:st.beats>1?st.beats:4};$('exScore').textContent='';
-  exRender();$('exGo').textContent='■ Abbrechen';$('exSub').textContent=`${ex.notes.length} Töne · ${st.bpm} BPM`;
+  exRender();exSheetRender(ex.notes);$('exGo').textContent='■ Abbrechen';$('exSub').textContent=`${ex.notes.length} Töne · ${st.bpm} BPM`;
   if(st.exMode==='vor'){ex.state='listen';const d=ex.per*60/st.bpm,t0=ctx.currentTime+.15;$('exSt').textContent='Hör zu …';
     ex.notes.forEach((m,i)=>{playTone(tgtHz(m),d*.92,'orgel',.28,t0+i*d);vorT.push(setTimeout(()=>{if(ex.state!=='listen')return;ex.i=i;$('exBig').textContent=wName(m);exRender()},(.15+i*d)*1000))});
     vorT.push(setTimeout(()=>{if(ex.state!=='listen')return;ex.i=-1;ex.state='count';exRender();$('exSt').textContent='Jetzt du! Einzählen …';metStart()},(.15+ex.notes.length*d+.4)*1000));return}
@@ -779,8 +808,8 @@ $('exListen').onclick=()=>{ensureCtx();const ns=exSeq(),d=(+st.exLen)*60/st.bpm,
 function fillKeys(){const opts=Array.from({length:12},(_,pc)=>`<option value="${pc}">${pcN(pc)}</option>`).join('');
   $('exKey').innerHTML=opts;$('exKey').value=st.exKey;
   $('key').innerHTML=Array.from({length:12},(_,pc)=>`<option value="${pc}">Grundton ${pcN(pc+(+st.tr))}</option>`).join('');$('key').value=((st.key%12)+12)%12;$('key').hidden=st.temp==='et'}
-['exType','exOct','exDir','exLen'].forEach(id=>{$(id).value=st[id];$(id).onchange=e=>{st[id]=e.target.value;save()}});
-$('exKey').onchange=e=>{st.exKey=+e.target.value;save()};
+['exType','exOct','exDir','exLen'].forEach(id=>{$(id).value=st[id];$(id).onchange=e=>{st[id]=e.target.value;save();exPreview()}});
+$('exKey').onchange=e=>{st.exKey=+e.target.value;save();exPreview()};
 
 /* Aufnahmen */
 let rec=null,recT0=0,takeN=0,recName=null;
@@ -825,7 +854,7 @@ $('recSave').value=st.recSave;$('recSaveHint').textContent=RSH[st.recSave]||'';$
 
 /* Übungsart umschalten */
 function setExMode(m){st.exMode=m;save();[...$('exMode').children].forEach(b=>{b.classList.toggle('sel',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m)});
-  $('tlPanel').hidden=m==='stk';$('pcPanel').hidden=m!=='stk';$('exGo').textContent=ex.state!=='idle'?'■ Abbrechen':(m==='vor'?'▶ Vorspielen und üben':'▶ Übung starten');if(m==='stk')pcInit()}
+  $('tlPanel').hidden=m==='stk';$('pcPanel').hidden=m!=='stk';if(m!=='stk'&&location.hash==='#ueben')setTimeout(exPreview,0);$('exGo').textContent=ex.state!=='idle'?'■ Abbrechen':(m==='vor'?'▶ Vorspielen und üben':'▶ Übung starten');if(m==='stk')pcInit()}
 $('exMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(ex.state!=='idle')exStop();if(fr.on)frStop();if(pc.state!=='idle')pcStop('Abgebrochen.');setExMode(b.dataset.m)};
 
 /* Eigene Noten */
@@ -1081,7 +1110,7 @@ setInterval(()=>{if(sbUser&&!document.hidden&&((PT.d.dirty||[]).length||Date.now
 sbInit();setTimeout(()=>{setReady=true},1500);
 
 /* Einstellungen für neue Funktionen */
-function refreshNames(){fillKeys();buildWheel();if(ex.notes)exRender();$('mks').hidden=st.temp!=='et';document.querySelectorAll('.mk').forEach(m=>m.hidden=st.temp!=='et')}
+function refreshNames(){fillKeys();buildWheel();if(ex.notes)exRender();if(ex.state==='idle'&&location.hash==='#ueben'&&st.exMode!=='stk')setTimeout(exPreview,0);$('mks').hidden=st.temp!=='et';document.querySelectorAll('.mk').forEach(m=>m.hidden=st.temp!=='et')}
 $('tr').value=String(st.tr);$('tr').onchange=e=>{st.tr=+e.target.value;save();refreshNames();if(drone)droneStart(drone.pc)};
 $('temp').value=st.temp;$('temp').onchange=e=>{st.temp=e.target.value;save();refreshNames()};
 $('key').onchange=e=>{st.key=+e.target.value;save()};
@@ -1137,6 +1166,7 @@ function setPage(){let v=location.hash.slice(1);if(!PAGES.includes(v))v='stimmen
 function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
 addEventListener('resize',setHH);
 addEventListener('hashchange',setPage);setPage();
+addEventListener('hashchange',()=>{if(location.hash==='#ueben'&&st.exMode!=='stk')setTimeout(exPreview,0)});
 function markRun(){const tb=document.querySelector('.rail a[data-p=tagebuch]');if(tb)tb.classList.toggle('run',tm.run||au.on);const m=document.querySelector('.rail a[data-p=metronom]'),r=document.querySelector('.rail a[data-p=referenz]'),a=document.querySelector('.rail a[data-p=aufnahmen]');
   if(m)m.classList.toggle('run',met.on);if(r)r.classList.toggle('run',!!drone);if(a)a.classList.toggle('run',!!rec)}
 setInterval(markRun,1000);
