@@ -71,7 +71,7 @@ option{color:#111;background:#fff}
 .toast a{color:#3B2BD6;margin-left:8px}
 @media(max-width:560px){.recb:not(.on) #bRecT{display:none}.recb,.frz{padding:0 11px!important}}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-.wrap{width:100%;flex:1;display:flex;flex-direction:column;padding-right:calc(74px + env(safe-area-inset-right,0px))!important}
+.wrap{width:100%;flex:1;display:flex;flex-direction:column}
 .tools,.two{display:contents!important}
 .wrap>.card,.tools>.card,.two>.card,.wrap>details{margin-top:12px}
 .wrap>.grid{margin:0 0 0}
@@ -81,19 +81,21 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body[data-page=stimmen] .spec{flex:1;display:flex;flex-direction:column;min-height:220px;margin-top:12px}
 body[data-page=stimmen] .spec .fig{flex:1;height:auto;min-height:170px}
 body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-.rail{position:fixed;z-index:25;right:max(8px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:rgba(28,4,72,.5);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.rail a{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.78);transition:background .2s,color .2s}
-.rail a:hover{background:rgba(255,255,255,.12);color:#fff}
+.rail{display:flex;justify-content:center;gap:6px;padding:0 max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto}
+.rail a{position:relative;flex:0 1 auto;min-width:0;height:40px;padding:0 14px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;color:rgba(255,255,255,.85);text-decoration:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.10);transition:background .2s,color .2s}
+.rail a:hover{background:rgba(255,255,255,.2);color:#fff}
 .rail a.on{background:#fff;color:var(--pill-ink)}
-.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rail a.run::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7CF2A6;box-shadow:0 0 8px #7CF2A6}
-@media(max-width:560px){.rail{right:max(6px,env(safe-area-inset-right,0px));padding:4px}.rail a{width:42px;height:42px}.wrap{padding-right:calc(62px + env(safe-area-inset-right,0px))!important;padding-left:10px!important}}
+.rail svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail a.run::after{content:"";position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:50%;background:#7CF2A6;box-shadow:0 0 8px #7CF2A6}
+@media(max-width:900px){.rail a span{display:none}.rail a{flex:1;max-width:64px;padding:0}}
+@media(max-width:560px){.rail{gap:4px;padding-bottom:8px}.rail a{height:38px}}
 @media(max-width:700px){
  .card{padding:14px;border-radius:26px}
  .tuner .big{font-size:52px}.tuner .hz{font-size:22px}.tuner .note{gap:12px;margin-top:2px}.tun{gap:2px}
  .tuner .meter{height:28px;margin-top:8px}.tuner .lvl{margin-top:6px}
  .tuner .pvw{margin-top:6px}.tuner .pvw canvas{height:54px}.tuner .pvs{font-size:11px}
  .shead .lbl{text-align:left;padding-left:6px!important}.vt button{min-width:40px;min-height:32px}
+ body[data-page=stimmen] .spec{min-height:170px}body[data-page=stimmen] .spec .fig{min-height:120px}.tuner .lvl{display:none}.tuner .scale{margin-top:2px}.tuner .mks{margin-top:1px;height:16px}.tuner .lbl{display:none}
  body[data-page=stimmen] #legAx{display:none}body[data-page=stimmen] .leg{gap:10px;font-size:11px;padding-top:4px}
 }
 </style>
@@ -105,15 +107,16 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     <button id="bFreeze" class="frz" aria-pressed="false" aria-label="Einfrieren" title="Einfrieren"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg><span class="lg" id="bFrzT">Einfrieren</span></button>
     <button class="primary" id="bMic">🎤 <span class="lg">Mikrofon </span>starten</button>
   </div>
-</div></header>
+</div>
 <nav class="rail" aria-label="Bereiche">
-  <a href="#stimmen" data-p="stimmen" title="Stimmgerät" aria-label="Stimmgerät"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-6.5"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></a>
-  <a href="#referenz" data-p="referenz" title="Referenzton" aria-label="Referenzton"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
-  <a href="#metronom" data-p="metronom" title="Metronom" aria-label="Metronom"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.5 18h-15z"/><path d="M12 16l5-9"/><path d="M6.5 15h11"/></svg></a>
-  <a href="#ueben" data-p="ueben" title="Üben mit Auswertung" aria-label="Üben mit Auswertung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></a>
-  <a href="#tagebuch" data-p="tagebuch" title="Übungstagebuch" aria-label="Übungstagebuch"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></a>
-  <a href="#einstellungen" data-p="einstellungen" title="Einstellungen und Hilfe" aria-label="Einstellungen und Hilfe"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></a>
+  <a href="#stimmen" data-p="stimmen" title="Stimmgerät" aria-label="Stimmgerät"><svg viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-6.5"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg><span>Stimmgerät</span></a>
+  <a href="#referenz" data-p="referenz" title="Referenzton" aria-label="Referenzton"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Referenzton</span></a>
+  <a href="#metronom" data-p="metronom" title="Metronom" aria-label="Metronom"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.5 18h-15z"/><path d="M12 16l5-9"/><path d="M6.5 15h11"/></svg><span>Metronom</span></a>
+  <a href="#ueben" data-p="ueben" title="Üben mit Auswertung" aria-label="Üben mit Auswertung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Üben</span></a>
+  <a href="#tagebuch" data-p="tagebuch" title="Übungstagebuch" aria-label="Übungstagebuch"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg><span>Tagebuch</span></a>
+  <a href="#einstellungen" data-p="einstellungen" title="Einstellungen und Hilfe" aria-label="Einstellungen und Hilfe"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Einstellungen</span></a>
 </nav>
+</header>
 <div class="wrap">
 <div class="card msg v" data-view="stimmen" id="msg">
   <p><b>Das Mikrofon ist hier gesperrt.</b> Im Claude-Fenster lässt der Browser keinen Mikrofonzugriff zu.</p>
