@@ -111,6 +111,7 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
   <a href="#referenz" data-p="referenz" title="Referenzton" aria-label="Referenzton"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></a>
   <a href="#metronom" data-p="metronom" title="Metronom" aria-label="Metronom"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.5 18h-15z"/><path d="M12 16l5-9"/><path d="M6.5 15h11"/></svg></a>
   <a href="#ueben" data-p="ueben" title="Üben mit Auswertung" aria-label="Üben mit Auswertung"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></a>
+  <a href="#tagebuch" data-p="tagebuch" title="Übungstagebuch" aria-label="Übungstagebuch"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></a>
   <a href="#einstellungen" data-p="einstellungen" title="Einstellungen und Hilfe" aria-label="Einstellungen und Hilfe"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></a>
 </nav>
 <div class="wrap">
@@ -305,6 +306,79 @@ body[data-page=stimmen] .wrap{padding-bottom:calc(12px + env(safe-area-inset-bot
     <ul id="pcList" class="plist"></ul>
   </div>
 </div>
+<style>
+.pt .top2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+.ring .rv b{font-size:30px;font-weight:800}.ring .rv span{font-size:12px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--mute)}
+.flame{display:inline-block;width:18px;height:18px;vertical-align:-2px;margin-right:2px}
+.clock{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:6px 0}
+.ptin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ptin input[type=text],.ptin input[type=number]{min-height:40px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px;color:#fff}
+.ptin input[type=text]{flex:1 1 220px;max-width:420px}
+.ptin input[type=number]{width:6em}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;position:relative;margin-top:8px}
+.wk .c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--mute)}
+.wk .bar{width:100%;max-width:34px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--brass),var(--hi));min-height:3px;transition:height .4s}
+.wk .bar.z{background:rgba(255,255,255,.14)}.wk .c.today span{color:#fff;font-weight:700}
+.wk .gl{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.45);pointer-events:none}
+.wk .gl i{position:absolute;right:0;top:-18px;font-size:11px;font-style:normal;color:var(--mute)}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calh b{font-size:17px}.calh button{min-width:40px;padding:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal button{min-height:0;height:clamp(36px,9vw,44px);padding:0;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.05);font-size:13px;font-weight:600;position:relative;display:grid;place-items:center}
+.cal button.o{opacity:.3}.cal button.t{border-color:#fff}.cal button.sel{outline:2px solid #fff;outline-offset:1px}
+.cal button.ok::after{content:"";position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#fff}
+.dlist{list-style:none;margin:8px 0 0;padding:0}
+.dlist li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.dlist li span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dlist li button{min-height:32px;min-width:32px;padding:0}
+.ptg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.pt .top2{grid-template-columns:minmax(0,1fr);justify-items:center}.kpis{width:100%}.ptg{grid-template-columns:minmax(0,1fr)}.clock{font-size:44px}.ring{width:140px;height:140px}}
+</style>
+<div class="card pt v" data-view="tagebuch">
+  <h2>Übungstagebuch</h2>
+  <div class="top2">
+    <div class="ring" aria-label="Fortschritt Tagesziel"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB48C"/><stop offset="1" stop-color="#C9B5FF"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="ringP" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b id="ptToday">0</b><span id="ptGoalT">von 30 Min heute</span></div></div>
+    <div class="kpis">
+      <div class="kpi"><b id="ptStreak">0</b><span>Tage in Serie</span></div>
+      <div class="kpi"><b id="ptBest">0</b><span>längste Serie</span></div>
+      <div class="kpi"><b id="ptWeek">0 Min</b><span>diese Woche</span></div>
+      <div class="kpi"><b id="ptTotal">0 h</b><span>insgesamt</span></div>
+    </div>
+  </div>
+</div>
+<div class="card pt v" data-view="tagebuch">
+  <h2>Übungszeit</h2>
+  <div class="clock" id="ptClock">0:00:00</div>
+  <div class="ptin"><select id="ptCat" aria-label="Was übst du?"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="ptNote" placeholder="Notiz, z. B. Takt 12–20 langsam" maxlength="140"></div>
+  <div class="rowc"><button class="primary" id="ptGo">▶ Start</button><button id="ptSave">✓ Speichern</button><button id="ptReset">Verwerfen</button></div>
+  <div class="rowc"><label class="sw"><input type="checkbox" id="ptAuto">Automatisch erfassen, wenn du spielst oder das Metronom läuft</label></div>
+  <p class="muted center" id="ptAutoSt" style="margin:0"></p>
+</div>
+<div class="ptg">
+  <div class="card pt v" data-view="tagebuch">
+    <h2>Letzte 7 Tage</h2>
+    <div class="wk" id="ptWk"></div>
+    <div class="field" style="justify-content:center;margin-top:14px"><label for="ptGoal" style="min-width:0">Tagesziel</label><input type="number" id="ptGoal" min="5" max="480" step="5"><span>Minuten</span></div>
+  </div>
+  <div class="card pt v" data-view="tagebuch">
+    <div class="calh"><button id="calP" aria-label="Voriger Monat">‹</button><b id="calT"></b><button id="calN" aria-label="Nächster Monat">›</button></div>
+    <div class="cal" id="cal"></div>
+  </div>
+</div>
+<div class="card pt v" data-view="tagebuch">
+  <h2 id="dayT">Heute</h2>
+  <ul class="dlist" id="dayL"></ul>
+  <div class="ptin" style="margin-top:10px"><input type="number" id="addMin" min="1" max="600" placeholder="Min" aria-label="Minuten"><select id="addCat" aria-label="Kategorie"><option>Einspielen</option><option>Tonleitern</option><option>Etüden</option><option>Stücke</option><option>Technik</option><option>Gehörbildung</option><option>Probe</option><option>Sonstiges</option></select><input type="text" id="addNote" placeholder="Notiz" maxlength="140"><button id="addGo">+ Nachtragen</button></div>
+  <p class="muted center" style="margin:10px 0 0">Gespeichert in diesem Browser. Achtung: Die App vom Homebildschirm hat einen eigenen Speicher, getrennt von Safari.</p>
+</div>
+
 <div class="card rec v" data-view="aufnahmen">
   <h2>Aufnahmen</h2>
   <div class="rowc"><button class="primary" id="recGo">● Aufnehmen</button><span id="recT" class="muted">0:00</span></div>
@@ -496,7 +570,7 @@ function analyze(){
   const sa=harm.reduce((s,h)=>s+h.a,0),now={H:harm.filter(h=>h.db>ref-30).length,c:harm.reduce((s,h)=>s+h.n*h.a,0)/sa,oe:Math.min(8,(A(3)+A(5)+A(7)+.02)/(A(2)+A(4)+A(6)+.02)),j:hist.length>4?jit:8,f};
   if(!feat)feat=now;else for(const k in now)feat[k]+=(now[k]-feat[k])*.25;
   const cl01=v=>Math.max(0,Math.min(1,v)),clar=cl01((.32-yinD)/.3),lev=cl01((20*Math.log10(r)+55)/35),stab=Math.exp(-Math.max(0,(hist.length>4?jit:8)-3)/25);
-  curC=noteOf(f).cents;exSample(f);pcSample(f);
+  curC=noteOf(f).cents;exSample(f);pcSample(f);lastVoice=performance.now();
   if(st.sb&&!drone&&hist.length>=8&&jit<10&&tn-sbLast>2600&&!(ex&&ex.state!=='idle')){const m=noteOf(f).midi;sbLast=tn;sbMute=tn+1500;playTone(tgtHz(m),1.1,'orgel',.3)}qT=cl01(clar*Math.sqrt(lev)*stab*(.55+.45*Math.exp(-Math.abs(curC)/12)));
   show();
 }
@@ -816,6 +890,60 @@ $('pcUse').onclick=()=>{const v=$('pcAbc').value.trim();if(v){pcRender(/^X:/m.te
 $('pcBpm').onchange=e=>{st.pcBpm=+e.target.value||80;save()};$('pcClick').onchange=e=>{st.pcClick=e.target.checked;save()};
 setExMode(st.exMode||'tl');
 
+
+/* ===== Übungstagebuch ===== */
+const PT={k:'klang-practice',d:null,load(){try{this.d=JSON.parse(localStorage.getItem(this.k)||'null')}catch(e){}if(!this.d||!Array.isArray(this.d.s))this.d={s:[],goal:30,auto:true,tm:null};return this.d},save(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}}};
+PT.load();
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtHMS=s=>{s=Math.floor(s);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtMin=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' h '+(m%60?String(m%60).padStart(2,'0')+' Min':''):m+' Min'};
+let lastVoice=0,tm=PT.d.tm||{run:false,acc:0,since:0,start:0},au={on:false,start:0,acc:0,last:0,idle:0},calM=new Date(),selDay=dk(Date.now());calM.setDate(1);
+const tmSecs=()=>(tm.acc+(tm.run?Date.now()-tm.since:0))/1000;
+function liveSecs(){return tmSecs()+(au.on?au.acc/1000:0)}
+function daySecs(){const m={};PT.d.s.forEach(x=>{const k=dk(x.start);m[k]=(m[k]||0)+x.dur});const t=dk(Date.now());m[t]=(m[t]||0)+liveSecs();return m}
+function streaks(m){const has=k=>(m[k]||0)>=60;let cur=0,d=new Date();d.setHours(12);if(!has(dk(d)))d.setDate(d.getDate()-1);while(has(dk(d))){cur++;d.setDate(d.getDate()-1)}
+  const ks=Object.keys(m).filter(has).sort();let best=0,run=0,prev=null;ks.forEach(k=>{const t=new Date(k+'T12:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t});return{cur,best:Math.max(best,cur)}}
+function tmPersist(){PT.load();PT.d.tm=tm;PT.save()}
+function addSession(start,dur,cat,note,auto){PT.load();PT.d.s.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,5),start,dur:Math.round(dur),cat,note:note||'',auto:!!auto});PT.save();ptRender(true)}
+$('ptGo').onclick=()=>{if(tm.run){tm.acc+=Date.now()-tm.since;tm.run=false}else{if(au.on)ptAutoEnd();if(!tm.start)tm.start=Date.now();tm.since=Date.now();tm.run=true}tmPersist();ptRender()};
+$('ptSave').onclick=()=>{const s=tmSecs();if(s<10){toast('Zu kurz zum Speichern');return}addSession(tm.start||Date.now(),s,$('ptCat').value,$('ptNote').value.trim(),false);tm={run:false,acc:0,since:0,start:0};$('ptNote').value='';tmPersist();ptRender(true);toast(`${fmtMin(s)} gespeichert`)};
+$('ptReset').onclick=()=>{tm={run:false,acc:0,since:0,start:0};tmPersist();ptRender()};
+$('ptAuto').checked=PT.d.auto!==false;$('ptAuto').onchange=e=>{PT.d.auto=e.target.checked;if(!PT.d.auto&&au.on)ptAutoEnd();PT.save();ptRender()};
+$('ptGoal').value=PT.d.goal||30;$('ptGoal').onchange=e=>{PT.d.goal=Math.max(5,Math.min(480,+e.target.value||30));PT.save();ptRender(true)};
+function ptAutoEnd(){if(au.on&&au.acc>=30000)addSession(au.start,au.acc/1000,'Automatisch','',true);au={on:false,start:0,acc:0,last:0,idle:0}}
+function ptTick(){const now=performance.now(),active=PT.d.auto!==false&&!tm.run&&(met.on||!!drone||(!!stream&&now-lastVoice<2500));
+  if(active){if(!au.on)au={on:true,start:Date.now(),acc:0,last:now,idle:0};else au.acc+=Math.min(1000,now-au.last);au.last=now;au.idle=0}
+  else if(au.on){au.last=now;if(!au.idle)au.idle=now;if(now-au.idle>60000)ptAutoEnd()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ptAutoEnd();tmPersist()}});
+addEventListener('pagehide',()=>{ptAutoEnd();tmPersist()});
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'],MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function ptRender(full){const m=daySecs(),today=dk(Date.now()),goal=(PT.d.goal||30)*60,tS=m[today]||0;
+  $('ptClock').textContent=fmtHMS(tmSecs());$('ptGo').textContent=tm.run?'❚❚ Pause':(tm.acc?'▶ Weiter':'▶ Start');
+  $('ptToday').textContent=Math.floor(tS/60);$('ptGoalT').textContent=`von ${PT.d.goal||30} Min heute`;
+  $('ringP').style.strokeDashoffset=314.16*(1-Math.min(1,tS/goal));$('ringP').style.opacity=tS>=30?1:0;
+  $('ptAutoSt').textContent=PT.d.auto===false?'Automatische Erfassung ist aus.':tm.run?'Stoppuhr läuft – die automatische Erfassung pausiert.':au.on?`Erfasst gerade automatisch: ${fmtMin(au.acc/1000)}`:'Wartet auf Spielen oder Metronom.';
+  const sk=streaks(m);$('ptStreak').innerHTML=`<svg class="flame" viewBox="0 0 24 24"><path fill="#FFB48C" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1.2 2.6 2.2 3C11 8 11 5 12 2z"/></svg>${sk.cur}`;$('ptBest').textContent=sk.best;
+  const mon=new Date();mon.setHours(12);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));let wk=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);wk+=m[dk(d)]||0}
+  $('ptWeek').textContent=fmtMin(wk);const tot=Object.values(m).reduce((a,b)=>a+b,0);$('ptTotal').textContent=tot>=3600?(tot/3600).toFixed(1).replace('.',',')+' h':fmtMin(tot);
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);days.push(d)}
+  const mx=Math.max(goal,...days.map(d=>m[dk(d)]||0));
+  $('ptWk').innerHTML=days.map(d=>{const v=m[dk(d)]||0;return `<div class="c ${dk(d)===today?'today':''}" title="${fmtMin(v)}"><div class="bar ${v?'':'z'}" style="height:${Math.max(2,v/mx*100*.82)}%"></div><span>${WD[(d.getDay()+6)%7]}</span></div>`}).join('')+`<div class="gl" style="bottom:calc(${goal/mx*100*.82}% + 20px)"><i>Ziel</i></div>`;
+  if(full||!ptRender.cal){ptRender.cal=1;renderCal(m);renderDay(m)}}
+function renderCal(m){const y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1),off=(first.getDay()+6)%7,goal=(PT.d.goal||30)*60,today=dk(Date.now());
+  $('calT').textContent=MO[mo]+' '+y;let h=WD.map(w=>`<div class="h">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(y,mo,1-off+i,12),k=dk(d),v=m[k]||0,a=v?Math.min(.9,.18+.72*v/goal):0;if(i>=35&&d.getMonth()!==mo)break;
+    h+=`<button data-k="${k}" class="${d.getMonth()!==mo?'o':''} ${k===today?'t':''} ${k===selDay?'sel':''} ${v>=goal?'ok':''}" style="${a?`background:rgba(255,180,140,${a.toFixed(2)})`:''}" aria-label="${d.getDate()}. ${MO[d.getMonth()]}: ${Math.round(v/60)} Minuten">${d.getDate()}</button>`}
+  $('cal').innerHTML=h}
+function renderDay(m){const today=dk(Date.now()),d=new Date(selDay+'T12:00');$('dayT').textContent=(selDay===today?'Heute':d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'}))+' · '+fmtMin((m||daySecs())[selDay]||0);
+  const L=PT.d.s.filter(x=>dk(x.start)===selDay).sort((a,b)=>a.start-b.start);
+  $('dayL').innerHTML=L.length?L.map(x=>`<li><span>${new Date(x.start).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} · <b>${fmtMin(x.dur)}</b> · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</span><button data-id="${x.id}" aria-label="Eintrag löschen">×</button></li>`).join(''):'<li><span class="muted">Noch keine Einträge an diesem Tag.</span></li>'}
+$('cal').onclick=e=>{const b=e.target.closest('button');if(!b)return;selDay=b.dataset.k;const m=daySecs();renderCal(m);renderDay(m)};
+$('calP').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal(daySecs())};$('calN').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal(daySecs())};
+$('dayL').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;PT.load();PT.d.s=PT.d.s.filter(x=>x.id!==b.dataset.id);PT.save();ptRender(true)};
+$('addGo').onclick=()=>{const mi=+$('addMin').value;if(!(mi>0)){$('addMin').focus();return}const t=selDay===dk(Date.now())?Date.now()-mi*60000:new Date(selDay+'T18:00').getTime();addSession(t,mi*60,$('addCat').value,$('addNote').value.trim(),false);$('addMin').value='';$('addNote').value=''};
+setInterval(()=>{ptTick();if(location.hash==='#tagebuch')ptRender(false)},1000);
+ptRender(true);
+
 /* Einstellungen für neue Funktionen */
 function refreshNames(){fillKeys();buildWheel();if(ex.notes)exRender();$('mks').hidden=st.temp!=='et';document.querySelectorAll('.mk').forEach(m=>m.hidden=st.temp!=='et')}
 $('tr').value=String(st.tr);$('tr').onchange=e=>{st.tr=+e.target.value;save();refreshNames();if(drone)droneStart(drone.pc)};
@@ -865,7 +993,7 @@ function drawRing(){
   g.shadowBlur=0;g.textBaseline='alphabetic';
 }
 /* Seiten */
-const PAGES=['stimmen','referenz','metronom','ueben','aufnahmen','einstellungen'];
+const PAGES=['stimmen','referenz','metronom','ueben','tagebuch','aufnahmen','einstellungen'];
 function setPage(){let v=location.hash.slice(1);if(!PAGES.includes(v))v='stimmen';
   document.querySelectorAll('.v').forEach(e=>e.hidden=e.dataset.view!==v);
   document.querySelectorAll('.rail a').forEach(a=>{a.classList.toggle('on',a.dataset.p===v);if(a.dataset.p===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -873,7 +1001,7 @@ function setPage(){let v=location.hash.slice(1);if(!PAGES.includes(v))v='stimmen
 function setHH(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}
 addEventListener('resize',setHH);
 addEventListener('hashchange',setPage);setPage();
-function markRun(){const m=document.querySelector('.rail a[data-p=metronom]'),r=document.querySelector('.rail a[data-p=referenz]'),a=document.querySelector('.rail a[data-p=aufnahmen]');
+function markRun(){const tb=document.querySelector('.rail a[data-p=tagebuch]');if(tb)tb.classList.toggle('run',tm.run||au.on);const m=document.querySelector('.rail a[data-p=metronom]'),r=document.querySelector('.rail a[data-p=referenz]'),a=document.querySelector('.rail a[data-p=aufnahmen]');
   if(m)m.classList.toggle('run',met.on);if(r)r.classList.toggle('run',!!drone);if(a)a.classList.toggle('run',!!rec)}
 setInterval(markRun,400);
 function setView(v){st.view=v;save();[...document.querySelectorAll('.vt button')].forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)});
