@@ -37,6 +37,11 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
 @media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
 .game h2{font-size:24px}.game .sub{font-size:15px;color:var(--mute);margin:4px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+#gDet{margin-top:12px}
+#gDet summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;background:var(--gold);color:#1b1503;border-radius:12px;min-height:52px;padding:8px 16px;font-weight:700;font-size:17px}
+#gDet summary::-webkit-details-marker{display:none}#gDet summary span{flex:1}#gDet small{font-size:14px;font-weight:500}
+#gDet summary::after{content:"";width:10px;height:10px;border:solid;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+#gDet[open] summary::after{transform:translateY(3px) rotate(225deg)}#gDet .sub{margin-top:12px}
 .tile{background:var(--card);border:2px solid transparent;padding:8px 4px;font-size:15px;line-height:1.2}
 .tile.ex{opacity:.4;text-decoration:line-through}
 .tile.wr{background:var(--redbg);color:#ffc9c7;text-decoration:line-through}
@@ -85,9 +90,11 @@ footer{text-align:center;padding:0 16px 30px}footer button{background:none;color
   <div class="game">
     <div>
       <h2 id="gTitle"></h2>
+      <details id="gDet"><summary><span>Namen auswählen</span><small id="gRest"></small></summary>
       <p class="sub">Tippe auf einen Namen. Du kannst ihn gratis ausschliessen oder als Tipp abgeben.</p>
       <div class="grid" id="gGrid"></div>
       <div class="bar" id="gBar" hidden><span id="gWho"></span><button class="btn2" id="btnEx"></button><button class="btn" id="btnGuess">Tippen: 1 Taler</button></div>
+      </details>
     </div>
     <div>
       <h2>Hinweise kaufen</h2>
@@ -265,6 +272,7 @@ function renderGame(){
   const broke = V.taler < 1;
   $('gMsg').innerHTML = (note ? `<div class="msg good">${esc(note)}</div>` : '') + (broke ? '<div class="msg info">Keine Taler mehr! Bei der Auflösung am Beamer erfährst du, wer es war.</div>' : '');
   $('gGrid').innerHTML = V.cands.map(c => `<button class="tile ${V.found.includes(c) ? 'ok' : V.wrong.includes(c) ? 'wr' : ex.includes(c) ? 'ex' : ''} ${sel === c ? 'sel' : ''}" data-n="${esc(c)}">${esc(c)}</button>`).join('');
+  $('gRest').textContent = `noch ${V.cands.filter(c => !V.found.includes(c) && !V.wrong.includes(c) && !ex.includes(c)).length} möglich`;
   const bar = sel && !V.found.includes(sel) && !V.wrong.includes(sel);
   $('gBar').hidden = !bar;
   if (bar) { $('gWho').textContent = sel; $('btnEx').textContent = ex.includes(sel) ? 'Wieder einschliessen' : 'Ausschliessen'; $('btnGuess').dataset.off = broke ? '1' : ''; }
@@ -282,6 +290,8 @@ function renderQ(q, fb){
   if (fb) { const ok = fb.right === fb.mine; $('qFb').className = 'msg ' + (ok ? 'good' : 'bad'); $('qFb').textContent = ok ? 'Richtig!' : `Leider falsch. Richtig ist: ${q.o[fb.right]}`; }
 }
 $('btnGuess').dataset.a = '';
+/* Auf dem Handy ist die Namensliste zugeklappt, damit die Hinweise sofort sichtbar sind. */
+const schmal = matchMedia('(max-width:820px)'); $('gDet').open = !schmal.matches;
 $('fLogin').onsubmit = e => {
   e.preventDefault(); const n = $('inName').value.trim(), c = $('inPin').value.trim();
   $('loginErr').textContent = n ? '' : 'Gib zuerst deinen Vornamen ein.';
@@ -289,7 +299,7 @@ $('fLogin').onsubmit = e => {
 };
 $('gGrid').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { sel = sel === b.dataset.n ? null : b.dataset.n; note = null; render(); } };
 $('btnEx').onclick = () => { const x = excl(), i = x.indexOf(sel); i < 0 ? x.push(sel) : x.splice(i, 1); mem.set('ex_' + V.name, x); sel = null; render(); };
-$('btnGuess').onclick = () => { if (sel) { const g = sel; sel = null; ask('tipp', {g}); } };
+$('btnGuess').onclick = () => { if (sel) { const g = sel; sel = null; if (schmal.matches) $('gDet').open = false; ask('tipp', {g}); } };
 $('gShop').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { note = null; ask('hinweis', {h: b.dataset.b}); } };
 $('qOpts').onclick = e => { const b = e.target.closest('[data-o]'); if (b) ask('antwort', {o: +b.dataset.o}); };
 $('qNext').onclick = () => { if (hold && hold.end) note = hold.bonus ? 'Perfekt, alle 5 richtig: +1 Taler! Du darfst wieder tippen.' : 'Quiz geschafft! Du darfst wieder tippen.'; hold = null; render(); };
