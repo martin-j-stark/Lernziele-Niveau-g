@@ -236,7 +236,7 @@ footer{text-align:center;color:var(--grau);font-size:.8rem;margin-top:30px}
       <li>Nach dem Login siehst du einen kurzen Trailer und danach deine Rollenbeschreibung.</li>
       <li>Deine Rolle darfst du verraten. Was am Abend freigeschaltet wird (Geheimnis, Hinweise), behältst du aber für dich!</li>
       <li>Am Abend schaltest du mit Codes von der Spielleitung Etappe für Etappe frei: dein Wissen, dein Geheimnis, die Rätsel.</li>
-      <li>Mit «Als PDF herunterladen» kannst du alles speichern oder ausdrucken.</li>
+      <li>Jede Phase kannst du einzeln als PDF herunterladen, oder mit «Alles als PDF» alles auf einmal, was schon freigeschaltet ist.</li>
     </ul>
   </div>
 </div>
@@ -442,7 +442,7 @@ function zeige() {
   const d = akt.data; const istSL = d.typ === "Spielleitung";
   let h = `<div class="hero"><div class="ober">${istSL ? "Spielleitung" : "Eingeschneit am Säntis"}</div>${!istSL && d.id ? ava(d.id, 150, "hero-ava") : ""}<h1>${esc(d.name)}</h1>${d.beruf ? `<p>${esc(d.beruf)}</p>` : ""}
     <div class="badges">${istSL ? "" : `<span class="badge team">Team ${d.team}</span><span class="badge">Alter ${esc(d.alter)}</span>`}</div></div>
-    <div class="leiste">${istSL ? "" : `<button class="btn zweit mini" id="nochmal">▶︎ Trailer</button>`}<button class="btn mini" id="pdfBtn">⬇︎ Als PDF herunterladen</button><button class="btn zweit mini" id="logout">Abmelden</button></div>
+    <div class="leiste">${istSL ? "" : `<button class="btn zweit mini" id="nochmal">▶︎ Trailer</button>`}<button class="btn mini" id="pdfBtn">⬇︎ ${istSL ? "Drehbuch als PDF" : "Alles als PDF"}</button><button class="btn zweit mini" id="logout">Abmelden</button></div>
     ${istSL ? gaesteToolHtml() + '<section class="karte" id="sonderTool"></section>' : ""}<div id="inhalt">${istSL ? d.html : ""}`;
   if (!istSL) {
     const aktiv = akt.r2 && akt.e1 ? 2 : akt.e1 ? 1 : 0;
@@ -455,7 +455,8 @@ function zeige() {
   $("#app").innerHTML = h; scrollTo(0, 0);
   $("#logout").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} store.del("code"); location.reload(); };
   if ($("#nochmal")) $("#nochmal").onclick = () => { audioPrime(); trailer(d); };
-  $("#pdfBtn").onclick = pdf;
+  $("#pdfBtn").onclick = pdfAlles;
+  document.querySelectorAll("[data-pdf]").forEach((b) => b.onclick = () => pdfPhase(b));
   const f = $("#r2Form"); if (f) f.addEventListener("submit", r2open);
   document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { const t = $("." + b.dataset.copy).textContent; try { await navigator.clipboard.writeText(t); b.textContent = "Kopiert ✓"; } catch (e) { b.textContent = "Bitte von Hand markieren"; } });
   raetselInit();
@@ -465,7 +466,7 @@ function zeige() {
   vorleseKnoepfe();
 }
 function phase(n, icon, titel, unter, offen, inhalt, zu) {
-  return `<details class="phase ph${n}${zu ? " gesperrt" : ""}" id="p${n}" ${offen ? "open" : ""}><summary><span class="ph-icon">${icon}</span><span class="ph-txt"><span class="ph-titel">${titel}</span><span class="ph-unter">${unter}</span></span><span class="ph-pfeil"></span></summary><div class="ph-body">${inhalt}</div></details>`;
+  return `<details class="phase ph${n}${zu ? " gesperrt" : ""}" id="p${n}" ${offen ? "open" : ""}><summary><span class="ph-icon">${icon}</span><span class="ph-txt"><span class="ph-titel">${titel}</span><span class="ph-unter">${unter}</span></span><span class="ph-pfeil"></span></summary><div class="ph-body">${zu ? "" : `<button type="button" class="btn mini" data-pdf="${n}" style="margin:0 0 12px">⬇︎ ${["Start", "Etappe 1", "Etappe 2"][n]} als PDF</button>`}${inhalt}</div></details>`;
 }
 async function r2open(e) {
   e.preventDefault(); const r = norm($("#r2code").value), fe = $("#r2Fehler"); fe.textContent = ""; if (!r) return;
@@ -720,6 +721,32 @@ function abschnitt(fi, titel, unter, elemente, neueSeite) {
 }
 function htmlKarten(html) { const c = document.createElement("div"); c.innerHTML = html; return [...c.children].filter((x) => x.matches(".karte, section, .raetsel")); }
 function gesperrtKarte(text) { const c = document.createElement("div"); c.className = "karte"; c.innerHTML = `<h2>Noch gesperrt</h2><p>${text}</p>`; return c; }
+/* Fertig gesetzte PDFs: liegen verschlüsselt im Ordner pdf/ (Schlüssel = Code bzw. Code + Etappen-Code) */
+async function pdfHolen(tag, etappe) {
+  const key = akt.code + (etappe ? "|" + store.get(etappe + "_" + akt.code) : "");
+  const r = await fetch("pdf/" + await sha("pdf|" + tag + "|" + key) + ".bin"); if (!r.ok) throw new Error("PDF nicht gefunden");
+  const u = new Uint8Array(await r.arrayBuffer());
+  const base = await crypto.subtle.importKey("raw", enc.encode(key), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: u.slice(0, 16), iterations: ITER, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(16, 28) }, k, u.slice(28))], { type: "application/pdf" });
+}
+async function pdfLaden(btn, tag, etappe, zusatz) {
+  const alt = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="lade"></span> PDF wird geladen …';
+  try {
+    const url = URL.createObjectURL(await pdfHolen(tag, etappe)), a = document.createElement("a");
+    a.href = url; a.download = `Krimidinner ${akt.data.name}${zusatz ? " " + zusatz : ""}.pdf`.replace(/[^\wäöüÄÖÜéè .-]/g, "");
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    btn.disabled = false; btn.innerHTML = alt; return true;
+  } catch (e) { console.warn(e); btn.disabled = false; btn.innerHTML = alt; return false; }
+}
+async function pdfAlles() {
+  const b = $("#pdfBtn"), n = akt.e1 && akt.r2 ? 2 : akt.e1 ? 1 : 0;
+  if (!await pdfLaden(b, n ? "a" + n : "p0", n === 2 ? "r2" : n === 1 ? "e1" : null, akt.data.typ === "Spielleitung" ? "Drehbuch" : "")) pdf();
+}
+async function pdfPhase(b) {
+  const n = +b.dataset.pdf;
+  if (!await pdfLaden(b, "p" + n, ["", "e1", "r2"][n], ["Start", "Etappe 1", "Etappe 2"][n])) b.textContent = "Nicht geladen. Nochmals antippen.";
+}
 async function pdf() {
   const b = $("#pdfBtn"); const alt = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="lade"></span> PDF wird erstellt …';
   try {
