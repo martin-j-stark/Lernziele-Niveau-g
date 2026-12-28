@@ -1,0 +1,2 @@
+<script lang="ts">let { n }: { n: number } = $props();</script>
+<div class="help"><p><b>{n} Termin{n === 1 ? '' : 'e'}</b> stecken in der Datei. So landen sie im Kalender <b>LL Blau</b>:</p><ol><li>Outlook im Web öffnen (outlook.office.com) → <b>Kalender</b>.</li><li>Links <b>Kalender hinzufügen</b> → <b>Aus Datei hochladen</b>.</li><li>Die .ics-Datei wählen, als Ziel <b>LL Blau</b> auswählen → <b>Importieren</b>.</li></ol></div>

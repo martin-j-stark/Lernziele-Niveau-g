@@ -1,0 +1,5 @@
+<script lang="ts">
+  import { app } from '../lib/app.svelte'; let { again = false }: { again?: boolean } = $props(); let m = $state(app.email), p = $state(''), err = $state(''), busy = $state(false);
+  const go = async (e: SubmitEvent) => { e.preventDefault(); busy = true; err = ''; err = (await app.login(m, p)) ?? ''; busy = false; p = ''; };
+</script>
+<div class="boot"><div class="bt-card"><form onsubmit={go}><div class="bt-logo">🧑‍🏫</div><h1>{again ? 'Neu anmelden' : 'Mein Classroom'}</h1><p class="bt-sub">{again ? 'Deine Änderungen liegen sicher auf diesem Gerät und werden danach gespeichert.' : 'Melde dich mit deinem Konto an (gleich wie bei LL Live).'}</p><input type="email" autocomplete="username" placeholder="E-Mail" aria-label="E-Mail" bind:value={m} required /><input type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" bind:value={p} required /><p class="bt-err" role="alert">{err || app.msg}</p><button class="bt-btn" disabled={busy}>{busy ? 'Meldet an …' : 'Anmelden'}</button>{#if again}<button type="button" class="btn" onclick={() => (app.relogin = false)}>Später</button>{/if}</form></div></div>

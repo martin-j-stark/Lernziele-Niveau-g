@@ -1,0 +1,27 @@
+{
+  "name": "mein-classroom",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "svelte-check --tsconfig ./tsconfig.json --compiler-warnings state_referenced_locally:ignore --fail-on-warnings",
+    "test": "vitest run",
+    "build": "vite build && node scripts/sw.mjs",
+    "all": "npm run check && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "lucide": "^0.460.0",
+    "qrcode-generator": "^2.0.4",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

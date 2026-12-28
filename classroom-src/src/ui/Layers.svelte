@@ -1,0 +1,8 @@
+<script lang="ts">
+  import Icon from '../lib/Icon.svelte'; import { closeModal, dropToast, layers } from '../lib/ui.svelte'; import { clamp } from '../lib/util';
+  const place = (r: DOMRect) => (m: HTMLElement) => { m.style.maxHeight = innerHeight - 16 + 'px'; const w = m.offsetWidth, h = m.offsetHeight; let t = r.bottom + 4; if (t + h > innerHeight - 8) t = Math.max(8, r.top - h - 4 < 8 ? innerHeight - h - 8 : r.top - h - 4); m.style.left = clamp(r.left, 8, innerWidth - w - 8) + 'px'; m.style.top = t + 'px'; };
+</script>
+<svelte:window onpointerdowncapture={(e) => { if (layers.menu && !(e.target as Element).closest?.('.menu')) layers.menu = null; }} />
+{#each layers.modals as m (m.id)}<div class="modal-back" role="presentation" onpointerdown={(e) => { if (e.target === e.currentTarget) closeModal(m.id); }}><div class={['modal', { wide: m.wide }]} role="dialog" aria-modal="true" aria-label={m.title}><div class="modal-h"><b>{#if m.icon}<Icon n={m.icon} />{/if} {m.title}</b>{#if !m.bare}<button class="x" onclick={() => closeModal(m.id)}>Fertig</button>{/if}</div><div class="modal-b"><m.comp {...m.props} /></div></div></div>{/each}
+{#if layers.menu}<div class="menu" role="menu" {@attach place(layers.menu.rect)}>{#each layers.menu.items as it, i}{#if it === '-'}{#if i && layers.menu.items[i - 1] !== '-'}<hr />{/if}{:else}<button role="menuitem" class={{ danger: it.danger }} onclick={() => { layers.menu = null; it.fn(); }}>{#if it.icon}<Icon n={it.icon} />{/if}{it.label}</button>{/if}{/each}</div>{/if}
+<div class="toasts" role="status" aria-live="polite">{#each layers.toasts as t (t.id)}<div class="toast">{t.msg}{#if t.label}<button onclick={() => { t.fn?.(); dropToast(t.id); }}>{t.label}</button>{/if}</div>{/each}</div>

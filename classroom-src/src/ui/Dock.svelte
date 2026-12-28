@@ -1,0 +1,8 @@
+<script lang="ts">
+  import Icon from '../lib/Icon.svelte'; import { S } from '../lib/model.svelte'; import { GROUPS, TOOLS } from '../widgets/registry'; import { ui } from '../lib/ui.svelte'; import { addWidget } from '../lib/actions';
+  const fav = $derived(S.prefs.fav.filter((k) => TOOLS[k])), g = $derived(GROUPS.find((x) => x.id === ui.group));
+  const star = (k: string) => (S.prefs.fav = fav.includes(k) ? fav.filter((x) => x !== k) : [...fav, k]), grad = (t: [string, string]) => `linear-gradient(180deg,${t[0]},${t[1]})`;
+</script>
+{#if g}<div class="folder" role="dialog" aria-label={g.n}><b>{g.n}</b><div class="folder-g">{#each g.tools as k}{const t = $derived(TOOLS[k])}<div class="fo-t"><button onclick={() => addWidget(k)}><span class="dk-i" style:background={grad(t.tint)}><Icon n={t.lc} /></span>{t.label}</button><button class={['fo-star', { on: fav.includes(k) }]} title={fav.includes(k) ? 'Aus den Favoriten entfernen' : 'Zu den Favoriten'} aria-label="Favorit" onclick={() => star(k)}><Icon n="star" /></button></div>{/each}</div></div>{/if}
+<nav class="dock" aria-label="Werkzeuge">{#each fav as k (k)}{const t = $derived(TOOLS[k])}<button title="{t.label} hinzufügen" onclick={() => addWidget(k)}><span class="dk-i" style:background={grad(t.tint)}><Icon n={t.lc} /></span><span class="dk-l">{t.label}</span></button>{/each}
+  <i class="dk-sep"></i>{#each GROUPS as x}<button class={['dk-f', { on: ui.group === x.id }]} aria-expanded={ui.group === x.id} title={x.n} onclick={() => (ui.group = ui.group === x.id ? '' : x.id)}><span class="dk-i fo">{#each x.tools.slice(0, 4) as k}<i style:background={grad(TOOLS[k].tint)}><Icon n={TOOLS[k].lc} /></i>{/each}</span><span class="dk-l">{x.n}</span></button>{/each}</nav>

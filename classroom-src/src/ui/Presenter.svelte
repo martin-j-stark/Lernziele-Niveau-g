@@ -1,0 +1,6 @@
+<script lang="ts">
+  import { S, here, nav } from '../lib/model.svelte'; import { TOOLS } from '../widgets/registry'; import { bgCss, stageBg } from '../lib/backgrounds'; import { goSlide } from '../lib/actions';
+  const f = $derived(here()!), nx = $derived.by(() => { const n = f.L.slides[nav.slideIdx + 1]; if (n) return { s: n, cap: n.name || `Slide ${nav.slideIdx + 2}` }; const l = f.C.lessons[f.C.lessons.indexOf(f.L) + 1]; return l ? { s: l.slides[0], cap: 'Nächste Lektion: ' + l.title } : null; });
+</script>
+<div class="prpanel"><div class="pr-h">Nächste Slide</div>{#if nx}<button class="pr-nx" title="Zur nächsten Slide" onclick={() => goSlide(nav.slideIdx + 1)}><div class="pr-mini" style:background={bgCss(stageBg(nx.s.bg))}>{#each [...nx.s.widgets, ...S.globalWidgets] as w}<div class="pr-mw" style:left="{w.x}%" style:top="{w.y}%" style:width="{w.w}%" style:height="{w.h}%"><span>{w.data.title || TOOLS[w.type]?.label}</span></div>{/each}</div><div class="pr-cap">{nx.cap}</div></button>{:else}<div class="pr-end">Ende des Kapitels</div>{/if}
+  {#if f.L.goal}<div class="pr-h">Lernziel</div><div class="pr-txt">{f.L.goal}</div>{/if}<div class="pr-h">Notizen</div><div class="pr-txt pr-notes">{f.L.notes || 'Keine Notizen. (Lektionsname anklicken → Notizen)'}</div></div>
