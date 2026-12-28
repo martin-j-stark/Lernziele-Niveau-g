@@ -3,5 +3,6 @@
 window.CS_CFG = {
   url: "https://bbspkfwnpnlksnlikuhh.supabase.co",
   key: "sb_publishable_GU5g6eR7Rkg8Sq4rS57wmw_1u1w7CQr",
-  live: "../live/"
+  live: "../live/",
+  probe: true // Prüfdienst «cs-embed»: erkennt Websites, die das Einbetten verbieten
 };

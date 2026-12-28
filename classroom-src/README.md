@@ -35,4 +35,4 @@ Der alte Classroom liegt als Archiv in `../classroom-alt/`, nutzt weiterhin `cs.
 
 - «Mitmachen»: `src/widgets/Live.svelte` bettet `../live/#tafel/RAUM/AKTIVITÄT` ein (Ansicht ohne Steuerung). `#tafel/RAUM/neu/TYP`, `…/edit` und `…/personen` zeigen nur den Dialog. LL Live meldet Zustand und Speichern per `postMessage` (gleiche Adresse). Classroom und LL Live teilen sich die Anmeldung (`cs-web-auth`).
 - «Webseite»: Regeln für Einbett-Adressen in `src/lib/weburl.ts`.
-- `supabase/functions/cs-embed`: prüft vorab, ob eine Seite das Einbetten erlaubt. **Noch nicht aufgeschaltet.** Danach in `public/config.js` `probe: true` setzen.
+- `supabase/functions/cs-embed`: prüft vorab, ob eine Seite das Einbetten erlaubt. Aufgeschaltet, nur mit Lehrer-Login. Ein- und ausschalten: `probe` in `public/config.js`.
