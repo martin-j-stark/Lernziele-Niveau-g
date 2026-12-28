@@ -1,6 +1,6 @@
 /** Schreibt nach dem Bauen den Service Worker mit der genauen Dateiliste (Start ohne Internet). */
 import { createHash } from 'node:crypto'; import { readdirSync, readFileSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';
-const out = new URL('../../classroom-neu/', import.meta.url).pathname, files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js').map((f) => join(f.parentPath, f.name).slice(out.length)).sort();
+const out = new URL('../../classroom/', import.meta.url).pathname, files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== 'sw.js').map((f) => join(f.parentPath, f.name).slice(out.length)).sort();
 const h = createHash('sha1'); for (const f of files) h.update(f).update(readFileSync(out + f)); const v = h.digest('hex').slice(0, 10);
 writeFileSync(out + 'sw.js', `const C='cs2-app-${v}',F=${JSON.stringify(['./', ...files])};
 addEventListener('install',(e)=>e.waitUntil(caches.open(C).then((c)=>c.addAll(F.map((f)=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));

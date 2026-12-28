@@ -1,6 +1,6 @@
 # Mein Classroom (Neubau, Version 3)
 
-TypeScript + Svelte 5 + Vite. Der fertige Build liegt in `../classroom-neu/` und wird von GitHub Pages ausgeliefert.
+TypeScript + Svelte 5 + Vite. Der fertige Build liegt in `../classroom/` und wird von GitHub Pages ausgeliefert.
 
 | Befehl | Zweck |
 |---|---|
@@ -29,4 +29,4 @@ Tabelle `cs.docs`, ein Dokument pro Zeile. Frühere Stände in `cs.hist`. Zugrif
 
 **Slides von Claude einfügen lassen:** Zeile in `cs.docs` mit `rev = nextval('cs.docs_rev')` schreiben, danach `realtime.send('{}','cs-docs','cs2:'||owner,true)`. Offene Geräte übernehmen die Lektion sofort. Bestehende Zeilen vorher nach `cs.hist` kopieren.
 
-Der alte Classroom (`../classroom/`) nutzt weiterhin `cs.kv` und bleibt davon unberührt.
+Der alte Classroom liegt als Archiv in `../classroom-alt/`, nutzt weiterhin `cs.kv` und bleibt davon unberührt. `../classroom-neu/` leitet nur noch hierher weiter.
