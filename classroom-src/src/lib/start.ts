@@ -82,7 +82,7 @@ async function importOld() {
 
 let wired = false, tDocs: any, tFiles: any;
 function online(c: Cloud, id: string) {
-  app.rpc = c.rpc; setBlobServer(c.rpc); if (wired) return; wired = true;
+  app.rpc = c.rpc; if ((window as any).CS_CFG?.probe) app.probe = c.probe; setBlobServer(c.rpc); if (wired) return; wired = true;
   let ch: any; const later = (f: () => void, t: any) => { clearTimeout(t); return setTimeout(f, 120); };
   ch = c.channel(id, (ev, p) => { if (ev === 'b') onMessage(p); else if (ui.board) return; else if (ev === 'cs-docs') tDocs = later(() => void engine.pull(), tDocs); else if (ev === 'cs-files') tFiles = later(() => void agenda(), tFiles); },
     (ok) => { setRemote(ok ? (event, payload) => void ch.send({ type: 'broadcast', event, payload }).catch((e: unknown) => report('Leinwand senden', e)) : null); if (ok && !ui.board) void engine.pull(); });

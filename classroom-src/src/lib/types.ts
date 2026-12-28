@@ -11,7 +11,7 @@ export interface Lesson { id: string; pos: number; title: string; date: string; 
 export interface Chapter { id: string; pos: number; name: string; lessons: Lesson[] }
 export interface Subject { id: string; pos: number; name: string; icon?: string; emoji?: string; color: string; bgAsset?: string; chapters: Chapter[] }
 export interface SeatOpts { alone: boolean; flip: boolean; newNb: boolean }
-export interface SchoolClass { id: string; pos: number; name: string; students: string[]; roomId?: string; seatOpts?: SeatOpts; seatRules?: { front: string; apart: string } }
+export interface SchoolClass { id: string; pos: number; name: string; students: string[]; roomId?: string; seatOpts?: SeatOpts; seatRules?: { front: string; apart: string }; liveRoom?: string }
 export interface Room { id: string; pos: number; name: string; pult: 'top' | 'left'; layout: string }
 export interface SeatPlan { date: string; roomId: string; seats: (string | null)[]; src?: string }
 export interface Prefs { fav: string[]; bgMode: 'photo' | 'ios' }

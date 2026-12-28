@@ -16,6 +16,7 @@ export async function rpc<T = any>(fn: string, args: Record<string, unknown> = {
   }
   return r.data as T;
 }
+export async function probe(url: string) { try { const { data, error } = await sb.functions.invoke('cs-embed', { body: { url } }); return error ? null : data; } catch { return null; } }
 export async function session(): Promise<{ email: string } | null> { const { data } = await sb.auth.getSession(); return data.session ? { email: data.session.user.email ?? '' } : null; }
 export async function signIn(email: string, password: string): Promise<string | null> {
   const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });

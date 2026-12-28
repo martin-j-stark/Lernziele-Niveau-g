@@ -8,6 +8,7 @@ import { RT, gong, rt, startTimer, unlockAudio } from './runtime.svelte';
 import { room, sendNav, takeControl, endBoard } from './room.svelte';
 import { LS, clamp, clone, isoDate, report, today, uid } from './util';
 import { CODES } from './homework';
+import { liveEditor } from '../ui/dialogs';
 import { openSet } from './open.svelte';
 import { blobData, extractBlobs, fileToRef, refsIn } from './blobs.svelte';
 
@@ -65,10 +66,12 @@ export function applyHash(h = location.hash): boolean { const r = resolveHash(h)
 /* ---------- Präsentieren ---------- */
 const full = (on: boolean) => { try { if (on) void document.documentElement.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) void document.exitFullscreen(); } catch { /* Vollbild nicht erlaubt */ } };
 export function present(on: boolean) { if (on && !lesson()) return; ui.present = on; ui.sel = ''; ui.dockOpen = false; full(on); }
-export function openBoardWindow() {
-  takeControl(); const url = location.origin + location.pathname + '#leinwand';
+export function openBoardWindow() { takeControl(); openAway(location.origin + location.pathname + '#leinwand', 'cs2-leinwand', 'Das Leinwand-Fenster'); }
+/** Fremde Website in eigenem Fenster, wenn möglich auf dem zweiten Bildschirm. */
+export const openSite = (url: string) => openAway(url, 'cs2-web', 'Das Fenster', true);
+function openAway(url: string, name: string, what: string, foreign = false) {
   const w = Math.round(screen.availWidth * 0.6), h = Math.round(screen.availHeight * 0.6), plain = `popup,width=${w},height=${h},left=${Math.round(screen.availWidth * 0.2)},top=${Math.round(screen.availHeight * 0.2)}`;
-  const go = (f: string) => { if (!window.open(url, 'cs2-leinwand', f)) toast('Das Leinwand-Fenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.'); };
+  const go = (f: string) => { const x = window.open(foreign ? '' : url, name, f); if (!x) return toast(what + ' wurde blockiert. Bitte Pop-ups für diese Seite erlauben.'); if (foreign) { try { x.opener = null; } catch { /* zeigt schon eine andere Seite */ } x.location.replace(url); x.focus(); } };
   const gs = (window as any).getScreenDetails; if (!gs) return go(plain);
   let done = false; const once = (f: string) => { if (!done) { done = true; go(f); } }; setTimeout(() => once(plain), 1200);
   gs.call(window).then((sd: any) => { const o = sd.screens.find((x: any) => x !== sd.currentScreen); once(o ? `popup,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}` : plain); }).catch(() => once(plain));
@@ -78,9 +81,9 @@ export function presenter(on: boolean) { if (on) { if (!lesson()) return; if (!r
 /* ---------- Werkzeuge ---------- */
 export function addWidget(type: string) {
   const s = slide(), L = lesson(); if (!s || !L) return toast('Zuerst eine Lektion wählen'); const t = TOOLS[type], n = s.widgets.length, off = (n % 5) * 2.5;
-  const w: Widget = { id: uid(), type, x: clamp(50 - t.size[0] / 2 + off, 0, 95), y: clamp(52 - t.size[1] / 2 + off, 0, 95), w: t.size[0], h: t.size[1], z: top() + 1, style: t.style ?? 'kn', data: t.init() };
+  const w: Widget = { id: uid(), type: t.of ?? type, x: clamp(50 - t.size[0] / 2 + off, 0, 95), y: clamp(52 - t.size[1] / 2 + off, 0, 95), w: t.size[0], h: t.size[1], z: top() + 1, style: t.style ?? 'kn', data: t.init() };
   if (type === 'names' || type === 'groups') w.data.classId = (getClass(L.classId) ?? S.classes[0])?.id ?? '';
-  s.widgets.push(w); ui.sel = w.id; ui.dockOpen = false; ui.group = '';
+  s.widgets.push(w); ui.sel = w.id; ui.dockOpen = false; ui.group = ''; if (w.type === 'live') liveEditor(w.id);
 }
 export const top = () => Math.max(0, ...visible().map((w) => w.z || 1));
 export function select(w: Widget) { if (ui.sel === w.id) return; ui.sel = w.id; if (ui.present) return; const others = visible().filter((x) => x.id !== w.id), mx = Math.max(0, ...others.map((x) => x.z || 1)); if (others.length && (w.z || 1) <= mx) w.z = mx + 1; }

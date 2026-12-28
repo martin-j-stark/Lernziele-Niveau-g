@@ -30,3 +30,9 @@ Tabelle `cs.docs`, ein Dokument pro Zeile. Frühere Stände in `cs.hist`. Zugrif
 **Slides von Claude einfügen lassen:** Zeile in `cs.docs` mit `rev = nextval('cs.docs_rev')` schreiben, danach `realtime.send('{}','cs-docs','cs2:'||owner,true)`. Offene Geräte übernehmen die Lektion sofort. Bestehende Zeilen vorher nach `cs.hist` kopieren.
 
 Der alte Classroom liegt als Archiv in `../classroom-alt/`, nutzt weiterhin `cs.kv` und bleibt davon unberührt. `../classroom-neu/` leitet nur noch hierher weiter.
+
+## LL Live und Webseite
+
+- «Mitmachen»: `src/widgets/Live.svelte` bettet `../live/#tafel/RAUM/AKTIVITÄT` ein (Ansicht ohne Steuerung). `#tafel/RAUM/neu/TYP`, `…/edit` und `…/personen` zeigen nur den Dialog. LL Live meldet Zustand und Speichern per `postMessage` (gleiche Adresse). Classroom und LL Live teilen sich die Anmeldung (`cs-web-auth`).
+- «Webseite»: Regeln für Einbett-Adressen in `src/lib/weburl.ts`.
+- `supabase/functions/cs-embed`: prüft vorab, ob eine Seite das Einbetten erlaubt. **Noch nicht aufgeschaltet.** Danach in `public/config.js` `probe: true` setzen.

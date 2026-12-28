@@ -99,6 +99,7 @@ dialog.wide{width:min(860px,calc(100vw - 24px))}
 .qe{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}.qe .o{display:flex;gap:8px;align-items:center}.qe .o input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);flex:none}
 .join{text-align:center;align-items:center}.join .code{font-size:clamp(44px,11vw,96px);line-height:1}.join svg{width:min(300px,60vw);height:auto}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:99;max-width:calc(100vw - 30px);pointer-events:none;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
+body.tafel{background:transparent}body.tafel main{padding:14px 18px}body.tafel .hd{justify-content:center;text-align:center}body.tafel h1{font-size:28px}body.nur-dialog #app{visibility:hidden}body.nur-dialog{background:#fff}body.nur-dialog dialog:not(dialog~dialog){width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;box-shadow:none;margin:0}
 body.beamer .tc,body.beamer .tabs{display:none!important}body.beamer main{padding:24px;font-size:1.15em}body.beamer .poll{max-width:1100px}body.beamer .po{font-size:26px;min-height:84px}
 @media(max-width:560px){.top .opt{display:none}main{padding:12px 10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -2459,7 +2460,7 @@ function reset() {
   leaveChannel(); clearTimeout(S.timer); clearInterval(S.tick); view && view.destroy && view.destroy(); view = null; viewSig = '';
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, { rid: null, room: null, token: null, items: new Map(), extra: {}, since: 0, srev: null, act: null, members: [], activities: [], online: [], off: 0, live: false, tg: 1 });
-  document.body.classList.remove('beamer');
+  document.body.classList.remove('beamer', 'tafel', 'nur-dialog');
 }
 const P = (name, a = {}) => rpc(name, { p_room: S.rid, p_token: S.token, ...a });
 const T = (op, p = {}) => rpc('live_teacher', { p_room: S.rid, p_op: op, p });
@@ -2503,13 +2504,14 @@ function applyState(r) {
   S.byId = new Map(r.members.map(m => [m.id, m]));
   const has = id => S.activities.some(a => a.id === id);
   if (!S.isT && r.room.current && r.room.current !== before && has(r.room.current)) S.act = r.room.current;
+  if (S.tafel) { S.act = has(S.fix) ? S.fix : null; return; }
   if (!has(S.act)) S.act = has(r.room.current) ? r.room.current : (S.activities[0] || {}).id || null;
 }
 function merge(i) { const o = S.items.get(i.id); if (o && o.v > i.v) return; i.del ? S.items.delete(i.id) : S.items.set(i.id, i); view && view.update(); }
 async function put(kind, key, data, base) { const a = S.act; const i = await P('live_put', { p_activity: a, p_kind: kind, p_key: key, p_data: data, p_base: base ?? null, p_grp: S.isT ? S.tg : 0 }); if (i && i.id && S.act === a) merge(i); return i; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) view && view.flush && view.flush(); else if (S.rid) pull(); });
 window.addEventListener('pagehide', () => view && view.flush && view.flush());
-function kicked(e) { const c = S.room && S.room.code; if (!S.isT && c) store.set('m:' + c, null); const t = msg(e); const t2 = S.isT; reset(); go(t2 ? 'lehrer' : ''); toast(t); }
+function kicked(e) { if (S.tafel) { reset(); tell({ k: 'state', missing: true }); app().replaceChildren(h('p', { class: 'empty' }, msg(e))); return; } const c = S.room && S.room.code; if (!S.isT && c) store.set('m:' + c, null); const t = msg(e); const t2 = S.isT; reset(); go(t2 ? 'lehrer' : ''); toast(t); }
 
 /* ========== Dialoge ========== */
 function dlg(title, body, btns, wide) {
@@ -2542,10 +2544,21 @@ async function route() {
   if (!sb) return setup();
   const k = decodeURIComponent(location.hash.slice(1)); reset();
   document.querySelectorAll('dialog').forEach(d => d.close());
+  if (k.startsWith('tafel/')) return tafel(k.split('/').slice(1));
   if (k === 'lehrer' || k.startsWith('lehrer/')) return teacher(k.split('/')[1]);
   const code = k.toUpperCase(), m = code && store.get('m:' + code);
   if (m) { S.rid = m.room; S.token = m.token; return enter(); }
   joinView(code);
+}
+/* Eingebettet in «Mein Classroom»: #tafel/RAUM/AKTIVITÄT[/b], #tafel/RAUM/neu/TYP, #tafel/RAUM/AKTIVITÄT/edit|personen */
+function tell(d) { if (window.parent !== window) window.parent.postMessage({ ll: 1, ...d }, location.origin); }
+async function tafel([rid, id, mode]) {
+  const { data } = await sb.auth.getSession(); if (!data.session) return loginView('Bitte melde dich an, damit LL Live hier erscheint.');
+  Object.assign(S, { rid, isT: true, tafel: true, fix: id === 'neu' ? null : id, act: id === 'neu' ? null : id, leinwand: mode === 'b' });
+  const dialogOnly = id === 'neu' || mode === 'edit' || mode === 'personen'; document.body.classList.add(dialogOnly ? 'nur-dialog' : 'beamer', 'tafel');
+  await enter(); if (!dialogOnly || !S.room) return;
+  if (mode === 'personen') people(); else if (id === 'neu') { if (TYPES[mode]) editAct(mode); } else if (cur()) editAct(cur().type, cur());
+  const d = document.querySelector('dialog'); if (d) d.addEventListener('close', () => tell({ k: 'close' })); else tell({ k: 'close' });
 }
 function setup() {
   app().replaceChildren(h('div', { class: 'center' }, h('div', { class: 'card col' }, h('h1', {}, 'LL Live einrichten'),
@@ -2604,11 +2617,12 @@ function paintStatus() { const e = $('#st'); if (e) { e.className = 'st' + (S.li
 function render() {
   if (!S.room) return;
   const a = cur(), sh = [S.rid, S.srev, S.act, S.tg].join();
+  if (S.tafel) tell({ k: 'state', missing: !a, code: S.room.code, title: a && a.title, type: a && a.type, hidden: a && a.hidden, open: a && a.open, current: !!a && S.room.current === a.id, online: S.online.length, joinable: S.room.joinable });
   if (shellRev !== sh || !$('#shell')) { shellRev = sh; shell(a); }
   const sig = a ? [a.id, JSON.stringify(a.config), canWrite(a), S.me.grp, S.tg, S.isT].join('|') : 'none';
   if (sig !== viewSig || !view) {
     view && view.flush && view.flush(); view && view.destroy && view.destroy(); viewSig = sig; const m = $('#main'); m.replaceChildren();
-    if (!a) { view = { update() { } }; m.append(h('div', { class: 'empty' }, S.isT ? h('div', { class: 'col', style: 'align-items:center' }, h('p', {}, 'Der Raum ist bereit. Leg die erste Aktivität an.'), btn('b pri big', 'Aktivität hinzufügen', async () => pickType())) : 'Gleich gehts los. Warte auf deine Lehrperson.')); }
+    if (!a) { view = { update() { } }; m.append(h('div', { class: 'empty' }, S.tafel ? 'Diese Aktivität gibt es nicht mehr.' : S.isT ? h('div', { class: 'col', style: 'align-items:center' }, h('p', {}, 'Der Raum ist bereit. Leg die erste Aktivität an.'), btn('b pri big', 'Aktivität hinzufügen', async () => pickType())) : 'Gleich gehts los. Warte auf deine Lehrperson.')); }
     else { m.append(h('div', { class: 'hd' }, h('h1', {}, a.title), a.config.info && h('p', { class: 'muted', style: 'flex-basis:100%;white-space:pre-wrap' }, a.config.info)));
       const box = h('div'); m.append(box);
       if (grouped(a) && !S.isT && !S.me.grp) { view = { update() { } }; box.append(h('p', { class: 'empty' }, 'Du bist noch in keiner Gruppe. Deine Lehrperson teilt dich gleich ein.')); }
@@ -2618,6 +2632,10 @@ function render() {
 }
 function shell(a) {
   let s = $('#shell'); if (!s) { s = h('div', { id: 'shell' }); app().replaceChildren(s, h('main', { id: 'main' })); viewSig = ''; }
+  if (S.tafel) {
+    const g = Math.max(0, ...S.members.map(m => m.grp));
+    s.replaceChildren(a && grouped(a) ? h('div', { class: 'bar', style: 'justify-content:center' }, g ? Array.from({ length: g }, (_, i) => btn('b' + (S.tg === i + 1 ? ' on' : ''), 'Gruppe ' + (i + 1), async () => { S.tg = i + 1; render(); })) : h('span', { class: 'muted' }, 'Für diese Aktivität braucht es Gruppen (Knopf «Personen»).')) : ''); return;
+  }
   const r = S.room, undoable = a && !['poll', 'quiz'].includes(a.type), gmax = Math.max(0, ...S.members.map(m => m.grp));
   const tabs = h('nav', { class: 'tabs' }, S.activities.map(x => h('button', { class: 'tab' + (x.id === S.act ? ' on' : '') + (x.hidden ? ' hid' : ''), 'aria-current': x.id === S.act ? 'page' : null, onclick: () => { S.act = x.id; S.items = new Map(); S.itemsAct = null; S.extra = {}; render(); pull(); } }, (r.current === x.id && S.isT ? '● ' : '') + x.title)), S.isT && btn('tab', '+ Aktivität', async () => pickType()));
   const oldTabs = s.querySelector('.tabs'), sl = oldTabs ? oldTabs.scrollLeft : 0;
@@ -2752,7 +2770,7 @@ const VIEWS = {
       const cd = root.querySelector('#cd'); if (p > 0) { if (cd) cd.textContent = Math.ceil(p); return; } if (cd) { sig = ''; V.update(); }
       const b = root.querySelector('.tbar i'); if (b) b.style.width = Math.max(0, Math.min(100, l / x.q.s * 100)) + '%';
       const q = root.querySelector('#qi'); if (q && S.isT) q.textContent = x.answered + ' von ' + S.online.length + ' haben geantwortet · ' + Math.max(0, Math.ceil(l)) + ' s'; else if (q && l <= 0 && !q.textContent) q.textContent = 'Die Zeit ist um.';
-      if (S.isT && l < -1.7 && auto !== x.start) { auto = x.start; Do('reveal'); }
+      if (S.isT && l < (S.leinwand ? -6 : -1.7) && auto !== x.start) { auto = x.start; Do('reveal'); }
     }, 150);
     const V = { update() { const x = S.extra; if (!x.phase) return; const s = JSON.stringify([x.phase, x.idx, x.start, x.n, x.mine, x.phase === 'q' ? 0 : [x.board, x.dist], canWrite(a)]); if (s !== sig) { sig = s; if (picked && picked.n !== x.idx || x.phase === 'lobby' || x.phase === 'end') picked = null; draw(); } }, destroy() { clearInterval(tick); } };
     return V;
@@ -2871,16 +2889,17 @@ function editAct(type, a) {
       const nw = im.value.split('\n').map(l => l.split('|').map(y => y.trim()).filter(Boolean)).filter(l => l.length >= 3).map(l => { const o = l.slice(1, 7).map((t, k) => ({ t: t.slice(0, 160), k, r: Math.random() })).sort((p, q) => p.r - q.r); return { t: l[0].slice(0, 300), o: o.map(y => y.t), c: [o.findIndex(y => y.k === 0)], s: 20 }; }); if (!nw.length) { er.textContent = 'Keine Frage erkannt. Trenne mit dem senkrechten Strich |.'; return; } qs = qs.filter(q => q.t.trim()).concat(nw); im.value = ''; er.textContent = ''; draw(); })));
     build = () => { const q = qs.filter(y => y.t.trim()).map(y => { const keep = y.o.map((t, k) => ({ t: t.trim(), ok: y.c.includes(k) })).filter(z => z.t); return { t: y.t.trim(), o: keep.map(z => z.t), c: keep.flatMap((z, k) => z.ok ? [k] : []), s: Math.max(5, Math.min(240, y.s || 20)) }; }); if (!q.length) throw 'Es braucht mindestens eine Frage.'; const b = q.findIndex(y => y.o.length < 2 || !y.c.length); if (b >= 0) throw 'Frage ' + (b + 1) + ' braucht zwei Antworten und eine richtige.'; return { config: {}, secret: { q } }; };
   }
-  body.push(F('Auftrag (freiwillig)', info)); const hid = a ? null : chk('Vorerst versteckt vorbereiten', false); if (hid) body.push(hid); body.push(er);
+  body.push(F('Auftrag (freiwillig)', info)); const hid = a ? null : chk('Vorerst versteckt vorbereiten', !!S.tafel); if (hid) body.push(hid); body.push(er);
   dlg((a ? '' : 'Neu: ') + TYPES[type][0], h('div', { class: 'col' }, body), close => [h('button', { class: 'b', onclick: close }, 'Abbrechen'), btn('b pri', a ? 'Speichern' : 'Erstellen', async () => {
     let p; try { p = build(); } catch (e) { er.textContent = typeof e === 'string' ? e : 'Bitte prüfe die Eingaben.'; return; } if (info.value.trim()) p.config.info = info.value.trim();
     p.title = ti.value.trim() || TYPES[type][0]; if (a) { p.id = a.id; if (type === 'quiz' && a.state.phase && a.state.phase !== 'lobby' && JSON.stringify(p.secret) !== JSON.stringify(a.secret)) { if (!await ask('Quiz zurücksetzen?', 'Du hast Fragen geändert. Bisherige Antworten und Punkte werden gelöscht.', 'Zurücksetzen', true)) return; await T('act_clear', { id: a.id }); } }
-    else { p.type = type; p.hidden = hid.i.checked; } const r = await TT(a ? 'act_upd' : 'act_add', p); if (!r) return; close(); if (!a) { S.act = r.id; render(); pull(); }
+    else { p.type = type; p.hidden = hid.i.checked; } const r = await TT(a ? 'act_upd' : 'act_add', p); if (!r) return; if (S.tafel) tell({ k: 'saved', id: a ? a.id : r.id, type }); close(); if (!a && !S.tafel) { S.act = r.id; render(); pull(); }
   })], type === 'quiz'); ti.focus();
 }
 
 /* ========== Start ========== */
-if (/^https?:\/\/.+/.test(CFG.url || '') && CFG.key) sb = supabase.createClient(CFG.url.trim().replace(/\/+$/, ''), CFG.key.trim(), { auth: { storageKey: 'll-live-auth', persistSession: true, detectSessionInUrl: false } });
+try { const old = localStorage.getItem('ll-live-auth'); if (old) { if (!localStorage.getItem('cs-web-auth')) localStorage.setItem('cs-web-auth', old); localStorage.removeItem('ll-live-auth'); } } catch { }
+if (/^https?:\/\/.+/.test(CFG.url || '') && CFG.key) sb = supabase.createClient(CFG.url.trim().replace(/\/+$/, ''), CFG.key.trim(), { auth: { storageKey: 'cs-web-auth', persistSession: true, detectSessionInUrl: false } });
 route();
 </script>
 </body>
